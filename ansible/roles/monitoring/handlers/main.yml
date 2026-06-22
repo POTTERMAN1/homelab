@@ -1,0 +1,23 @@
+- name: Restart Prometheus
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_services.monitoring.root_path }}"
+    state: present
+    services:
+      - prometheus
+    recreate: always
+
+- name: Restart Alertmanager
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_services.monitoring.root_path }}"
+    state: present
+    services:
+      - alertmanager
+    recreate: always
+
+- name: Restart Grafana
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_services.monitoring.root_path }}"
+    state: present
+    services:
+      - grafana
+    recreate: always

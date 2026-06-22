@@ -1,0 +1,82 @@
+services:
+  prometheus:
+    image: "{{ app_services.monitoring.prometheus_image }}:{{ app_services.monitoring.prometheus_version }}"
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "{{ monitoring_prometheus_port }}:9090"
+    volumes:
+      - "{{ app_services.monitoring.root_path }}/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
+      - "{{ app_services.monitoring.root_path }}/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro"
+      - "{{ app_services.monitoring.root_path }}/prometheus/data:/prometheus"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    networks:
+      - monitoring
+
+  grafana:
+    image: "{{ app_services.monitoring.grafana_image }}:{{ app_services.monitoring.grafana_version }}"
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "{{ monitoring_grafana_port }}:3000"
+    volumes:
+      - "{{ app_services.monitoring.root_path }}/grafana/data:/var/lib/grafana"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "{{ monitoring_grafana_password }}"
+      GF_SECURITY_ADMIN_USER: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    networks:
+      - monitoring
+
+  alertmanager:
+    image: "{{ app_services.monitoring.alertmanager_image }}:{{ app_services.monitoring.alertmanager_version }}"
+    container_name: alertmanager
+    restart: unless-stopped
+    ports:
+      - "{{ monitoring_alertmanager_port }}:9093"
+    volumes:
+      - "{{ app_services.monitoring.root_path }}/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"
+    networks:
+      - monitoring
+
+  node-exporter:
+    image: "{{ app_services.monitoring.node_exporter_image }}:{{ app_services.monitoring.node_exporter_version }}"
+    container_name: node-exporter
+    restart: unless-stopped
+    ports:
+      - "{{ monitoring_node_exporter_port }}:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    networks:
+      - monitoring
+
+  blackbox-exporter:
+    image: "{{ app_services.monitoring.blackbox_image }}:{{ app_services.monitoring.blackbox_version }}"
+    container_name: blackbox-exporter
+    restart: unless-stopped
+    ports:
+      - "{{ monitoring_blackbox_port }}:9115"
+    networks:
+      - monitoring
+
+  example-app:
+    image: "{{ app_services.monitoring.example_app_image }}:{{ app_services.monitoring.example_app_version }}"
+    container_name: example-app
+    restart: unless-stopped
+    ports:
+      - "{{ monitoring_example_app_port }}:8080"
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    driver: bridge

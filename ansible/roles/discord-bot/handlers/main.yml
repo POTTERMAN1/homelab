@@ -1,0 +1,7 @@
+- name: Rebuild Discord Bot
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_services.discord_bot.root_path }}"
+    state: present
+    build: always
+    services:
+      - discord-bot

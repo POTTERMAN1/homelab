@@ -1,0 +1,113 @@
+# Check if directories are present - installation prerequisites
+
+- name: Create monitoring directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "nobody"
+    group: "nogroup"
+    mode: "0755"
+  loop:
+    - "{{ app_services.monitoring.root_path }}"
+    - "{{ app_services.monitoring.root_path }}/prometheus"
+    - "{{ app_services.monitoring.root_path }}/prometheus/data"
+    - "{{ app_services.monitoring.root_path }}/alertmanager"
+  tags: install
+
+- name: Create Grafana data directory with correct ownership
+  ansible.builtin.file:
+    path: "{{ app_services.monitoring.root_path }}/grafana/data"
+    state: directory
+    owner: "472"
+    group: "472"
+    mode: "0755"
+  tags: install
+
+- name: Set Prometheus data directory ownership
+  ansible.builtin.file:
+    path: "{{ app_services.monitoring.root_path }}/prometheus/data"
+    state: directory
+    owner: "65534"
+    group: "65534"
+    mode: "0755"
+  tags: install
+
+# Config
+
+- name: Deploy prometheus.yml
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ app_services.monitoring.root_path }}/prometheus/prometheus.yml"
+    mode: "0644"
+  notify: Restart Prometheus
+  tags: config
+
+- name: Deploy alertmanager.yml
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: "{{ app_services.monitoring.root_path }}/alertmanager/alertmanager.yml"
+    mode: "0644"
+  notify: Restart Alertmanager
+  tags: config
+
+- name: Deploy alert rules
+  ansible.builtin.template:
+    src: alert_rules.yml.j2
+    dest: "{{ app_services.monitoring.root_path }}/prometheus/alert_rules.yml"
+    mode: "0644"
+  notify: Restart Prometheus
+  tags: config
+
+- name: Deploy Docker Compose
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ app_services.monitoring.root_path }}/docker-compose.yml"
+    mode: "0644"
+  tags: config
+
+# Stack Start
+
+- name: Start monitoring stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_services.monitoring.root_path }}"
+    state: present
+    pull: missing
+  tags: run
+
+# Health Checks and waiting
+
+- name: Wait for Prometheus
+  ansible.builtin.uri:
+    url: "http://localhost:{{ monitoring_prometheus_port }}/-/healthy"
+    status_code: 200
+  register: prometheus_health
+  retries: 10
+  delay: 5
+  until: prometheus_health.status == 200
+  tags: run
+
+- name: Wait for Grafana
+  ansible.builtin.uri:
+    url: "http://localhost:{{ monitoring_grafana_port }}/api/health"
+    status_code: 200
+  register: grafana_health
+  retries: 10
+  delay: 5
+  until: grafana_health.status == 200
+  tags: run
+
+- name: Assert Prometheus is healthy
+  ansible.builtin.assert:
+    that:
+      - prometheus_health.status == 200
+    fail_msg: "Prometheus health check failed"
+    success_msg: "Prometheus is healthy"
+  tags: run
+
+- name: Assert Grafana is healthy
+  ansible.builtin.assert:
+    that:
+      - grafana_health.status == 200
+    fail_msg: "Grafana health check failed"
+    success_msg: "Grafana is healthy"
+  tags: run

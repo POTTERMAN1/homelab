@@ -23,3 +23,8 @@ paperless_db_password: "{{ vault_paperless_db_password }}"
 paperless_secret_key: "{{ vault_paperless_secret_key }}"
 paperless_client_id: "{{ vault_paperless_client_id }}"
 paperless_client_secret: "{{ vault_paperless_client_secret }}"
+
+discord_bot_token: "{{ vault_discord_bot_token }}"
+discord_guild_id: "{{ vault_discord_guild_id }}"
+
+grafana_password: "{{ vault_grafana_password }}"

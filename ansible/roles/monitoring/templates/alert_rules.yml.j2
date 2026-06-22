@@ -1,0 +1,17 @@
+groups:
+  - name: example_app
+    rules:
+      # Alert if error rate >5% for more than 5 minutes
+      - alert: HighErrorRate
+        expr: |
+          (
+            rate(http_requests_total{job="example_app", code=~"5.."}[5m])
+            /
+            rate(http_requests_total{job="example_app"}[5m])
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate on example-app"
+          description: "Error rate exceeded 5% threshold for 5 minutes."

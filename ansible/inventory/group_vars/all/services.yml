@@ -221,13 +221,20 @@ app_services:
 
   # Gaming
 
+  discord_bot:
+    root_path: "{{ global_docker_base_path }}/discord-bot"
+    python_version: "3.14-slim"
+    pycord_version: "2.8.0"        # Renovate-trackable
+    aiosqlite_version: "0.22.1"
+    aiohttp_version: "3.13.2"
+
   foundryvtt:
     host: "debian-docker"
     subdomain: "foundry"
     domain: "potterman.party"
     proxy_type: "standard"
     # renovate: datasource=github-releases depName=foundryvtt/foundryvtt-docker
-    foundry_version: "13.351"
+    foundry_version: "14.364"
     internal_port: 30000
     root_path: "{{ global_docker_base_path }}/foundryvtt"
     foundry_user_data_path: "{{ global_nas_mount_path }}/foundryvtt/foundry_user_data"
@@ -241,7 +248,15 @@ app_services:
     internal_port: 80
     root_path: "{{ global_docker_base_path }}/pelican"
 
-  # CI Toolchain — not a service, version pins for potter-ci-lint image builds
+  # WIP fluxer implementation
+  fluxer:
+    image_tag: "v1"  # TODO debt: upstream has no pinned release yet, :v1 floats. Track here for Renovate once a real tag exists.
+    subdomain: "chat"
+    domain: "potterman.party"
+    internal_port: 8080
+    root_path: "{{ global_docker_base_path }}/fluxer"
+
+  # CI Toolchain - not a service, version pins for potter-ci-lint image builds
 
   ci_lint:
     image: "python"
@@ -257,3 +272,20 @@ app_services:
     kubeconform_version: "0.8.0"
     # renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
     markdownlint_version: "0.48.0"
+
+  # Cloudforge Academy
+
+  monitoring:
+    prometheus_image: "prom/prometheus"
+    prometheus_version: "v3.5.4"
+    grafana_image: "grafana/grafana"
+    grafana_version: "13.0.2"
+    alertmanager_image: prom/alertmanager
+    alertmanager_version: "v0.33.0"
+    node_exporter_image: "prom/node-exporter"
+    node_exporter_version: "v1.11.1"
+    blackbox_image: "prom/blackbox-exporter"
+    blackbox_version: "v0.28.0"
+    example_app_image: "quay.io/brancz/prometheus-example-app"
+    example_app_version: "v0.5.0"
+    root_path: "{{ global_docker_base_path }}/monitoring"

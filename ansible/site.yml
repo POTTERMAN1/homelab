@@ -20,7 +20,7 @@
   hosts: ionos_vps
   become: true
   roles:
-    - hoodik
+    - homepage
 
 - name: Internal Services
   hosts: debian-docker
@@ -35,6 +35,8 @@
     - forgejo
     - paperless
     - pelican
+    - discord-bot
+    - monitoring
 
 - name: Kubernetes
   hosts: k3s

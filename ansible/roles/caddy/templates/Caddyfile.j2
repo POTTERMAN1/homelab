@@ -151,3 +151,20 @@ wings.potterman.party {
     import desec_tls
     reverse_proxy {{ hostvars['pve-wings-vm-01']['zerotier_ip'] }}:8080
 }
+
+# Cloudforge Academy
+
+grafana.potterman.party {
+    import desec_tls
+    reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:3001
+}
+
+prometheus.potterman.party {
+    import desec_tls
+    reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:9090
+}
+
+alertmanager.potterman.party {
+    import desec_tls
+    reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:9093
+}
