@@ -15,3 +15,12 @@ groups:
         annotations:
           summary: "High error rate on example-app"
           description: "Error rate exceeded 5% threshold for 5 minutes."
+
+      - alert: AppDown
+        expr: up{job="example_app"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "example-app is DOWN"
+          description: "example-app has been unreachable for more than 2 minutes."
