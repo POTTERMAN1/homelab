@@ -80,26 +80,26 @@
   ansible.builtin.uri:
     url: "http://localhost:{{ monitoring_prometheus_port }}/-/healthy"
     status_code: 200
-  register: prometheus_health
+  register: monitoring_prometheus_health
   retries: 10
   delay: 5
-  until: prometheus_health.status == 200
+  until: monitoring_prometheus_health.status == 200
   tags: run
 
 - name: Wait for Grafana
   ansible.builtin.uri:
     url: "http://localhost:{{ monitoring_grafana_port }}/api/health"
     status_code: 200
-  register: grafana_health
+  register: monitoring_grafana_health
   retries: 10
   delay: 5
-  until: grafana_health.status == 200
+  until: monitoring_grafana_health.status == 200
   tags: run
 
 - name: Assert Prometheus is healthy
   ansible.builtin.assert:
     that:
-      - prometheus_health.status == 200
+      - monitoring_prometheus_health.status == 200
     fail_msg: "Prometheus health check failed"
     success_msg: "Prometheus is healthy"
   tags: run
@@ -107,7 +107,7 @@
 - name: Assert Grafana is healthy
   ansible.builtin.assert:
     that:
-      - grafana_health.status == 200
+      - monitoring_grafana_health.status == 200
     fail_msg: "Grafana health check failed"
     success_msg: "Grafana is healthy"
   tags: run
