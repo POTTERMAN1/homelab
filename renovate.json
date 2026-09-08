@@ -3,6 +3,9 @@
     "extends": [
         "config:recommended"
     ],
+    "baseBranches": [
+        "staging"
+    ],
     "customManagers": [
         {
             "customType": "regex",
