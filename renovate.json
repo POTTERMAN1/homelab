@@ -7,7 +7,7 @@
     "dependencyDashboardLabels": [
         "dependencies"
     ],
-    "baseBranches": [
+    "baseBranchPatterns": [
         "staging"
     ],
     "packageRules": [
