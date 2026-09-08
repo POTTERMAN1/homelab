@@ -28,3 +28,5 @@ discord_bot_token: "{{ vault_discord_bot_token }}"
 discord_guild_id: "{{ vault_discord_guild_id }}"
 
 grafana_password: "{{ vault_grafana_password }}"
+
+common_node_exporter_version: "{{ vault_common_node_exporter_version | default('v1.11.1') }}"

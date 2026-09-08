@@ -1,0 +1,19 @@
+// Managed by Ansible — do not edit manually
+Unattended-Upgrade::Allowed-Origins {
+    // Security updates only
+    "${distro_id}:${distro_codename}-security";
+    "origin=Debian,codename=${distro_codename},label=Debian-Security";
+};
+
+// Never reboot automatically — PBS handles reboot cycle
+Unattended-Upgrade::Automatic-Reboot "false";
+
+// Remove unused dependencies after upgrade
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+
+// Remove unused kernel packages
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+
+// Log to syslog
+Unattended-Upgrade::SyslogEnable "true";
+Unattended-Upgrade::SyslogFacility "daemon";

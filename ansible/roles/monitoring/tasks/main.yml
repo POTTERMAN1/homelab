@@ -12,7 +12,7 @@
     - "{{ app_services.monitoring.root_path }}/prometheus"
     - "{{ app_services.monitoring.root_path }}/prometheus/data"
     - "{{ app_services.monitoring.root_path }}/alertmanager"
-  tags: install
+  tags: monitoring
 
 - name: Create Grafana data directory with correct ownership
   ansible.builtin.file:
@@ -21,7 +21,7 @@
     owner: "472"
     group: "472"
     mode: "0755"
-  tags: install
+  tags: monitoring
 
 - name: Set Prometheus data directory ownership
   ansible.builtin.file:
@@ -30,7 +30,7 @@
     owner: "65534"
     group: "65534"
     mode: "0755"
-  tags: install
+  tags: monitoring
 
 # Config
 
@@ -40,7 +40,7 @@
     dest: "{{ app_services.monitoring.root_path }}/prometheus/prometheus.yml"
     mode: "0644"
   notify: Restart Prometheus
-  tags: config
+  tags: monitoring
 
 - name: Deploy alertmanager.yml
   ansible.builtin.template:
@@ -48,7 +48,7 @@
     dest: "{{ app_services.monitoring.root_path }}/alertmanager/alertmanager.yml"
     mode: "0644"
   notify: Restart Alertmanager
-  tags: config
+  tags: monitoring
 
 - name: Deploy alert rules
   ansible.builtin.template:
@@ -56,14 +56,15 @@
     dest: "{{ app_services.monitoring.root_path }}/prometheus/alert_rules.yml"
     mode: "0644"
   notify: Restart Prometheus
-  tags: config
+  tags: monitoring
 
 - name: Deploy Docker Compose
   ansible.builtin.template:
     src: docker-compose.yml.j2
     dest: "{{ app_services.monitoring.root_path }}/docker-compose.yml"
     mode: "0644"
-  tags: config
+  notify: Restart monitoring stack
+  tags: monitoring
 
 # Stack Start
 
@@ -72,7 +73,7 @@
     project_src: "{{ app_services.monitoring.root_path }}"
     state: present
     pull: missing
-  tags: run
+  tags: monitoring
 
 # Health Checks and waiting
 
@@ -84,7 +85,7 @@
   retries: 10
   delay: 5
   until: monitoring_prometheus_health.status == 200
-  tags: run
+  tags: monitoring
 
 - name: Wait for Grafana
   ansible.builtin.uri:
@@ -94,7 +95,7 @@
   retries: 10
   delay: 5
   until: monitoring_grafana_health.status == 200
-  tags: run
+  tags: monitoring
 
 - name: Assert Prometheus is healthy
   ansible.builtin.assert:
@@ -102,7 +103,7 @@
       - monitoring_prometheus_health.status == 200
     fail_msg: "Prometheus health check failed"
     success_msg: "Prometheus is healthy"
-  tags: run
+  tags: monitoring
 
 - name: Assert Grafana is healthy
   ansible.builtin.assert:
@@ -110,4 +111,4 @@
       - monitoring_grafana_health.status == 200
     fail_msg: "Grafana health check failed"
     success_msg: "Grafana is healthy"
-  tags: run
+  tags: monitoring

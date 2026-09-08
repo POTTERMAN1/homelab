@@ -21,3 +21,10 @@
     services:
       - grafana
     recreate: always
+
+
+- name: Restart monitoring stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_services.monitoring.root_path }}"
+    state: present
+    recreate: always

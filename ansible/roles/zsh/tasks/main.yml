@@ -1,0 +1,102 @@
+# Packages
+
+- name: Install zsh and plugins (Debian)
+  ansible.builtin.apt:
+    name:
+      - zsh
+      - zsh-autosuggestions
+      - zsh-syntax-highlighting
+      - fzf
+      - bat
+      - eza
+    state: present
+    update_cache: true
+  when: ansible_os_family == 'Debian'
+  become: true
+  tags: zsh
+
+
+- name: Install zsh and plugins (Arch)
+  community.general.pacman:
+    name:
+      - zsh
+      - zsh-autosuggestions
+      - zsh-syntax-highlighting
+      - fzf
+      - bat
+      - eza
+    state: present
+    update_cache: true
+  when: ansible_os_family == 'Archlinux'
+  become: true
+  tags: zsh
+
+# Starship
+
+- name: Check if starship is installed
+  ansible.builtin.stat:
+    path: "{{ zsh_starship_bin }}"
+  register: zsh_starship_installed
+  tags: zsh
+
+- name: Install starship binary
+  ansible.builtin.get_url:
+    url: "https://github.com/starship/starship/releases/download/v{{ zsh_starship_version }}/starship-x86_64-unknown-linux-musl.tar.gz"
+    dest: /tmp/starship.tar.gz
+    mode: "0644"
+  when: not zsh_starship_installed.stat.exists
+  become: true
+  tags: zsh
+
+- name: Extract starship binary
+  ansible.builtin.unarchive:
+    src: /tmp/starship.tar.gz
+    dest: /usr/local/bin
+    remote_src: true
+    mode: "0755"
+  when: not zsh_starship_installed.stat.exists
+  tags: zsh
+
+- name: Clean up starship archive
+  ansible.builtin.file:
+    path: /tmp/starship.tar.gz
+    state: absent
+  when: not zsh_starship_installed.stat.exists
+  tags: zsh
+
+# Shell config
+
+- name: Ensure .config/starship directory exists
+  ansible.builtin.file:
+    path: /home/potterman/.config
+    state: directory
+    owner: potterman
+    group: potterman
+    mode: "0755"
+  tags: zsh
+
+- name: Deploy starship config
+  ansible.builtin.template:
+    src: starship.toml.j2
+    dest: /home/potterman/.config/starship.toml
+    owner: potterman
+    group: potterman
+    mode: "0644"
+  tags: zsh
+
+- name: Deploy .zshrc
+  ansible.builtin.template:
+    src: zshrc.j2
+    dest: /home/potterman/.zshrc
+    owner: potterman
+    group: potterman
+    mode: "0644"
+  tags: zsh
+
+# Default shell
+
+- name: Set zsh as default shell for potterman
+  ansible.builtin.user:
+    name: potterman
+    shell: /usr/bin/zsh
+  tags: zsh

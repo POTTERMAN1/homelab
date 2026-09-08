@@ -1,30 +1,32 @@
 - name: Basic Server Hardening   # Also includes default apps, potterman account and ZeroTier installation
-  hosts: all:!ansible_master:!workstations
+  hosts: all:!workstations
   become: true
   roles:
     - common
+    - zsh
+
+- name: Workstation Setup
+  hosts: workstations
+  roles:
+    - zsh
 
 - name: Caddy Reverse Proxy
   hosts: pve
-  become: true
   roles:
     - caddy
 
 - name: Docker Containers
   hosts: docker_nodes
-  become: true
   roles:
     - docker
 
 - name: VPS Services
-  hosts: ionos_vps
-  become: true
+  hosts: netcup-vps
   roles:
     - homepage
 
 - name: Internal Services
   hosts: debian-docker
-  become: true
   roles:
     - homepage
     - authentik
@@ -40,6 +42,5 @@
 
 - name: Kubernetes
   hosts: k3s
-  become: true
 #  roles:
 #    - kubernetes

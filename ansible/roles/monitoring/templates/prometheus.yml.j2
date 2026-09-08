@@ -18,48 +18,27 @@ scrape_configs:
       - targets:
           - localhost:9090
 
-  # Host metrics via node_exporter
+  # ── Node Exporter — internal hosts (LAN) ──────────────────────────────────
   - job_name: node
     static_configs:
       - targets:
-          - node-exporter:9100
+{% for host in groups['internal_network'] %}
+{% if hostvars[host]['ansible_host'] is defined %}
+          - "{{ hostvars[host]['lan_ip'] | default(hostvars[host]['ansible_host']) }}:9100"
+{% endif %}
+{% endfor %}
+        labels:
+          network: internal
 
-  # Mock application metrics
-  - job_name: example_app
+  # ── Node Exporter — external VPS (ZeroTier) ───────────────────────────────
+  - job_name: node_vps
     static_configs:
       - targets:
-          - example-app:8080
+{% for host in groups['external_network'] %}
+{% if hostvars[host]['zerotier_ip'] is defined %}
+          - "{{ hostvars[host]['zerotier_ip'] }}:9100"
+{% endif %}
+{% endfor %}
+        labels:
+          network: external
 
-  # Blackbox HTTP probes
-  - job_name: blackbox
-    metrics_path: /probe
-    params:
-      module:
-        - http_2xx
-    static_configs:
-      - targets:
-          - http://example-app:8030/
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - target_label: __address__
-        replacement: blackbox-exporter:9115
-
-  # Blackbox probe for /err endpoint (expects 404)
-  - job_name: blackbox_err
-    metrics_path: /probe
-    params:
-      module:
-        - http_2xx
-    static_configs:
-      - targets:
-          - http://example-app:8030/err
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - target_label: __address__
-        replacement: blackbox-exporter:9115

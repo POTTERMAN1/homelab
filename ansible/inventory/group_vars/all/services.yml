@@ -77,16 +77,6 @@ app_services:
 
   # Storage & Documents
 
-  hoodik:
-    host: "ionos_vps"
-    subdomain: "hoodik"
-    domain: "potterman.party"
-    proxy_type: "standard"
-    internal_port: 8060
-    root_path: "{{ global_docker_base_path }}/hoodik"
-    # renovate: datasource=docker depName=hudik/hoodik
-    version: "v1.15.4"
-
   paperless:
     host: "debian-docker"
     subdomain: "paperless"
@@ -272,20 +262,38 @@ app_services:
     kubeconform_version: "0.8.0"
     # renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
     markdownlint_version: "0.48.0"
+    # renovate: datasource=pypi depName=ansible
+    ansible_version: "12.0.0"
+    # renovate: datasource=pypi depName=ansible-lint
+    ansible_lint_version: "26.8.0"
+    # renovate: datasource=pypi depName=yamllint
+    yamllint_version: "1.38.0"
+    # renovate: datasource=github-releases depName=aquasecurity/trivy
+    trivy_version: "0.74.0"
 
-  # Cloudforge Academy
+  # Monotiring stack (Docker) # TODO: change to Kubernetes
 
   monitoring:
     prometheus_image: "prom/prometheus"
+    # renovate: datasource=docker depName=prom/prometheus
     prometheus_version: "v3.5.4"
     grafana_image: "grafana/grafana"
+    # renovate: datasource=docker depName=grafana/grafana
     grafana_version: "13.0.2"
     alertmanager_image: prom/alertmanager
+    # renovate: datasource=docker depName=prom/alertmanager
     alertmanager_version: "v0.33.0"
     node_exporter_image: "prom/node-exporter"
+    # renovate: datasource=docker depName=prom/node-exporter
     node_exporter_version: "v1.11.1"
     blackbox_image: "prom/blackbox-exporter"
+    # renovate: datasource=docker depName=prom/blackbox-exporter
     blackbox_version: "v0.28.0"
-    example_app_image: "quay.io/brancz/prometheus-example-app"
-    example_app_version: "v0.5.0"
     root_path: "{{ global_docker_base_path }}/monitoring"
+
+  zsh:
+    # renovate: datasource=github-releases depName=starship/starship
+    starship_version: "1.22.1"
+
+  common:
+    node_exporter_version: "v1.11.1"

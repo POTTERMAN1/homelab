@@ -1,0 +1,27 @@
+# Starship version — pinned in services.yml, managed by Renovate
+zsh_starship_version: "{{ app_services.zsh.starship_version }}"
+zsh_starship_bin: /usr/local/bin/starship
+
+# Plugin paths differ between Arch and Debian
+# Arch: /usr/share/zsh/plugins/
+# Debian: /usr/share/zsh-*/
+
+zsh_plugin_autosuggestions: >-
+  {{ '/usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh'
+  if ansible_os_family == 'Archlinux'
+  else '/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh' }}
+
+zsh_plugin_syntax_highlighting: >-
+  {{ '/usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh'
+  if ansible_os_family == 'Archlinux'
+  else '/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh' }}
+
+zsh_plugin_fzf_keybindings: >-
+  {{ '/usr/share/fzf/key-bindings.zsh'
+  if ansible_os_family == 'Archlinux'
+  else '/usr/share/doc/fzf/examples/key-bindings.zsh' }}
+
+zsh_plugin_fzf_completion: >-
+  {{ '/usr/share/fzf/completion.zsh'
+  if ansible_os_family == 'Archlinux'
+  else '/usr/share/doc/fzf/examples/completion.zsh' }}

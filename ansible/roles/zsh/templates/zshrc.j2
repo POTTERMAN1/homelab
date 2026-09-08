@@ -1,0 +1,137 @@
+# Managed by Ansible — do not edit manually
+# Generated for: {{ inventory_hostname }}
+
+# ── Plugins ───────────────────────────────────────────────────────────────────
+
+[[ -f {{ zsh_plugin_autosuggestions }} ]] && source {{ zsh_plugin_autosuggestions }}
+[[ -f {{ zsh_plugin_syntax_highlighting }} ]] && source {{ zsh_plugin_syntax_highlighting }}
+[[ -f {{ zsh_plugin_fzf_keybindings }} ]] && source {{ zsh_plugin_fzf_keybindings }}
+[[ -f {{ zsh_plugin_fzf_completion }} ]] && source {{ zsh_plugin_fzf_completion }}
+
+# ── History ───────────────────────────────────────────────────────────────────
+
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_SPACE
+setopt SHARE_HISTORY
+
+# ── Options ───────────────────────────────────────────────────────────────────
+
+setopt AUTO_CD
+setopt CORRECT
+setopt COMPLETE_ALIASES
+
+# ── Completions ───────────────────────────────────────────────────────────────
+
+autoload -Uz compinit
+compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+ZSH_AUTOSUGGEST_USE_ASYNC=true
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*:descriptions' format '%F{green}── %d ──%f'
+zstyle ':completion:*:corrections' format '%F{yellow}── %d (errors: %e) ──%f'
+zstyle ':completion:*:warnings' format '%F{red}── no matches ──%f'
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*' squeeze-slashes true
+zstyle ':completion:*:cd:*' ignore-parents parent pwd
+
+# ── Keybinds ──────────────────────────────────────────────────────────────────
+
+bindkey -e
+bindkey '^[[A' history-search-backward
+bindkey '^[[B' history-search-forward
+bindkey "^[[1;3C" forward-word
+bindkey "^[[1;3D" backward-word
+bindkey "^[[1;2C" forward-word
+bindkey "^[[1;2D" backward-word
+bindkey "^[[H" beginning-of-line
+bindkey "^[[F" end-of-line
+bindkey "^[^?" backward-kill-word
+bindkey "^[[1;5C" forward-word
+bindkey "^[[1;5D" backward-word
+
+# ── Aliases (universal) ───────────────────────────────────────────────────────
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias .....='cd ../../../..'
+{% if ansible_os_family == 'Debian' %}
+alias cat='batcat --style=plain --paging never'
+{% else %}
+alias cat='bat'
+{% endif %}
+alias grep='grep --color=auto'
+alias dir='dir --color=auto'
+alias egrep='egrep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias la='eza -a --color=always --group-directories-first --icons'
+alias ll='eza -lgh --icons --git --group-directories-first'
+alias ls='eza --icons --group-directories-first'
+alias lt='eza --tree --level=2 --icons'
+alias jctl='journalctl -p 3 -xb'
+alias please='sudo'
+alias preview='bat --style=numbers --color=always'
+alias psmem='ps auxf | sort -nr -k 4'
+alias psmem10='ps auxf | sort -nr -k 4 | head -10'
+alias tarnow='tar -acf'
+alias untar='tar -zxvf'
+alias wget='wget -c'
+alias hw='hwinfo --short'
+alias tb='nc termbin.com 9999'
+
+# DevOps aliases
+alias k='kubectl'
+alias ap='ansible-playbook'
+alias tf='terraform'
+alias dc='docker compose'
+alias ze='zellij edit'
+alias zr='zellij run --'
+
+# ── Aliases (workstation only) ────────────────────────────────────────────────
+
+{% if inventory_hostname in groups['workstations'] %}
+alias mirror='sudo cachyos-rate-mirrors'
+alias update='sudo pacman -Syu'
+alias cleanup='sudo pacman -Rns $(pacman -Qtdq)'
+alias fixpacman='sudo rm /var/lib/pacman/db.lck'
+alias fixpad='sudo modprobe uinput && sudo udevadm trigger'
+alias gitpkg='pacman -Q | grep -i "\-git" | wc -l'
+alias grubup='sudo grub-mkconfig -o /boot/grub/grub.cfg'
+alias apt='man pacman'
+alias apt-get='man pacman'
+{% endif %}
+
+# ── Functions ─────────────────────────────────────────────────────────────────
+
+{% if inventory_hostname in groups['workstations'] %}
+ytmp3() {
+    yt-dlp -x --audio-format mp3 --postprocessor-args "ffmpeg:-ar 44100" "$@"
+}
+{% endif %}
+
+# ── Environment ───────────────────────────────────────────────────────────────
+
+export EDITOR=nvim
+export VISUAL=nvim
+export SUDO_EDITOR=nvim
+export PATH="$HOME/.local/bin:$PATH"
+
+{% if inventory_hostname in groups['workstations'] %}
+export PATH=/opt/cuda/bin:$PATH
+export CUDA_HOME=/opt/cuda
+export PATH=$HOME/.linkerd2/bin:$PATH
+{% endif %}
+
+# ── Local secrets (untracked) ─────────────────────────────────────────────────
+
+[[ -f ~/.zsh_secrets ]] && source ~/.zsh_secrets
+
+# ── Starship ──────────────────────────────────────────────────────────────────
+
+eval "$(starship init zsh)"

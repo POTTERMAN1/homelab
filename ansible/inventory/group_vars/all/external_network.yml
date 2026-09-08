@@ -1,2 +1,1 @@
-nas_mount_ip: "192.168.192.106"
 public_ip: "{{ ansible_host }}"

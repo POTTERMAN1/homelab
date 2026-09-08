@@ -42,38 +42,12 @@ services:
     networks:
       - monitoring
 
-  node-exporter:
-    image: "{{ app_services.monitoring.node_exporter_image }}:{{ app_services.monitoring.node_exporter_version }}"
-    container_name: node-exporter
-    restart: unless-stopped
-    ports:
-      - "{{ monitoring_node_exporter_port }}:9100"
-    volumes:
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /:/rootfs:ro
-    command:
-      - "--path.procfs=/host/proc"
-      - "--path.sysfs=/host/sys"
-      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
-    networks:
-      - monitoring
-
   blackbox-exporter:
     image: "{{ app_services.monitoring.blackbox_image }}:{{ app_services.monitoring.blackbox_version }}"
     container_name: blackbox-exporter
     restart: unless-stopped
     ports:
       - "{{ monitoring_blackbox_port }}:9115"
-    networks:
-      - monitoring
-
-  example-app:
-    image: "{{ app_services.monitoring.example_app_image }}:{{ app_services.monitoring.example_app_version }}"
-    container_name: example-app
-    restart: unless-stopped
-    ports:
-      - "{{ monitoring_example_app_port }}:8080"
     networks:
       - monitoring
 

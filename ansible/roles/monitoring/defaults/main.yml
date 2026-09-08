@@ -4,7 +4,6 @@ monitoring_grafana_port: 3001
 monitoring_alertmanager_port: 9093
 monitoring_node_exporter_port: 9100
 monitoring_blackbox_port: 9115
-monitoring_example_app_port: 8080
 
 # Grafana
 monitoring_grafana_password: "{{ vault_grafana_password }}"

@@ -9,10 +9,9 @@ all:
         pve:
         debian-docker:
         k3s-node1:
-        omv:
         cachy-os:
-        ionos_vps:
         pve-wings-vm-01:
+        netcup-vps:
 
           # Functional Groups
     proxmox:
@@ -32,14 +31,7 @@ all:
           ansible_host: 192.168.2.202
           zerotier_ip: 192.168.192.202
           ansible_user: potterman
-        ionos_vps:
-
-    nas:
-      hosts:
-        omv:
-          ansible_host: 192.168.2.101
-          zerotier_ip: 192.168.192.106
-          ansible_user: potterman
+        netcup-vps:
 
     workstations:
       hosts:
@@ -52,6 +44,7 @@ all:
       hosts:
         ansible-main:
           ansible_host: 127.0.0.1
+          lan_ip: 192.168.2.105
           ansible_connection: local
 
     k3s:
@@ -69,19 +62,16 @@ all:
 
     external_network:
       hosts:
-        ionos_vps:
-          ansible_host: 217.154.115.236
-          zerotier_ip: 192.168.192.58
+        netcup-vps:
+          ansible_host: 152.53.178.134
+          zerotier_ip: 192.168.192.201
           ansible_user: potterman
-          ansible_ssh_private_key_file: ~/.ssh/id_ed25519
-          ansible_ssh_extra_args: "-o StrictHostKeyChecking=no"
 
     internal_network:
       hosts:
         pve:
         cachy-os:
         ansible-main:
-        omv:
         debian-docker:
         k3s-node1:
         pve-wings-vm-01:
