@@ -26,7 +26,7 @@
   tags: docker
 
 - name: Add Docker repository to Apt sources
-  ansible.builtin.apt_repository:
+  ansible.builtin.deb822_repository:
     # Safely translates 'x86_64' to 'amd64' for APT compatibility
     repo: >-
       deb [arch={{ 'amd64' if ansible_architecture == 'x86_64' else 'arm64' if ansible_architecture

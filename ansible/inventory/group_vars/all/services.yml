@@ -263,7 +263,7 @@ app_services:
     # renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
     markdownlint_version: "0.48.0"
     # renovate: datasource=pypi depName=ansible
-    ansible_version: "12.0.0"
+    ansible_version: "14.4.0"
     # renovate: datasource=pypi depName=ansible-lint
     ansible_lint_version: "26.8.0"
     # renovate: datasource=pypi depName=yamllint
