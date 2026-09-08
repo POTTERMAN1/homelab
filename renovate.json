@@ -13,6 +13,26 @@
                 "ansible/inventory/group_vars/all/services\\.yml"
             ],
             "matchStrings": [
+                "\\s+image:\\s*[\"']?(?<depName>[^\"'\\n]+)[\"']?\\n\\s+version:\\s*[\"']?(?<currentValue>[^\"'\\n]+)[\"']?"
+            ],
+            "datasourceTemplate": "docker"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": [
+                "ansible/inventory/group_vars/all/services\\.yml"
+            ],
+            "matchStrings": [
+                "\\s+(?<prefix>[a-z]+)_image:\\s*[\"']?(?<depName>[^\"'\\n]+)[\"']?\\n\\s+[a-z]+_version:\\s*[\"']?(?<currentValue>[^\"'\\n]+)[\"']?"
+            ],
+            "datasourceTemplate": "docker"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": [
+                "ansible/inventory/group_vars/all/services\\.yml"
+            ],
+            "matchStrings": [
                 "# renovate: datasource=(?<datasource>[a-zA-Z-]+) depName=(?<depName>[^\\s]+?)( versioning=(?<versioning>[^\\s]+))?\\n\\s+\\w+:\\s+\"(?<currentValue>[^\"]+)\""
             ],
             "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}"
