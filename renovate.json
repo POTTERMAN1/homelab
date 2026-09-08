@@ -1,7 +1,11 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": [
-        "config:recommended"
+        "config:best-practices"
+    ],
+    "osvVulnerabilityAlerts": true,
+    "dependencyDashboardLabels": [
+        "dependencies"
     ],
     "baseBranches": [
         "staging"
@@ -55,5 +59,5 @@
     ],
     "prHourlyLimit": 0,
     "prConcurrentLimit": 0,
-    "branchConcurrentLimit": 30
+    "branchConcurrentLimit": 50
 }
