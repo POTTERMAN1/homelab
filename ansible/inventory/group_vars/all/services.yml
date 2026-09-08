@@ -230,8 +230,8 @@ app_services:
     foundry_user_data_path: "{{ global_nas_mount_path }}/foundryvtt/foundry_user_data"
 
   pelican:
-    image: "ghcr.io/pelican-dev/panel"
-    # renovate: datasource=docker depName=ghcr.io/pelican-dev/panel
+    image: "ghcr.io/pelican/panel"
+    # renovate: datasource=docker depName=ghcr.io/pelican/panel
     version: "v1.0.0-beta33"
     subdomain: "pelican"
     domain: "potterman.party"

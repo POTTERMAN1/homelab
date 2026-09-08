@@ -6,6 +6,21 @@
     "baseBranches": [
         "staging"
     ],
+    "packageRules": [
+        {
+            "matchPackageNames": [
+                "foundryvtt/foundryvtt-docker"
+            ],
+            "enabled": false
+        },
+        {
+            "matchPackageNames": [
+                "ghcr.io/pelican/panel"
+            ],
+            "extractVersion": "^v?(?<version>.*)$",
+            "versioning": "semver"
+        }
+    ],
     "customManagers": [
         {
             "customType": "regex",
