@@ -29,9 +29,9 @@ app_services:
     # renovate: datasource=docker depName=ghcr.io/goauthentik/server versioning=loose
     version: "2026.5.2"
     # Sidecar versions pinned here for Renovate compatibility.
-    postgresql_image: "docker.io/library/postgres"
+    ak_postgresql_image: "docker.io/library/postgres"
     # renovate: datasource=docker depName=docker.io/library/postgres versioning=semver
-    postgresql_version: "16-alpine"
+    ak_postgresql_version: "16-alpine"
     redis_image: "docker.io/library/redis"
     # renovate: datasource=docker depName=docker.io/library/redis
     redis_version: "8-alpine"
@@ -92,9 +92,9 @@ app_services:
     redis_image: "redis"
     # renovate: datasource=docker depName=redis
     redis_version: "7-alpine"
-    postgresql_image: "postgres"
+    pl_postgresql_image: "postgres"
     # renovate: datasource=docker depName=postgres
-    postgresql_version: "18-alpine"
+    pl_postgresql_version: "18-alpine"
     gotenberg_image: "gotenberg/gotenberg"
     # renovate: datasource=docker depName=gotenberg/gotenberg
     gotenberg_version: "8"

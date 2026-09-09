@@ -1,6 +1,6 @@
 services:
   postgresql:
-    image: "{{ app_services.authentik.postgresql_image }}:{{ app_services.authentik.postgresql_version }}"
+    image: "{{ app_services.authentik.ak_postgresql_image }}:{{ app_services.authentik.ak_postgresql_version }}"
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
@@ -17,25 +17,11 @@ services:
     env_file:
       - .env
 
-  redis:
-    image: "{{ app_services.authentik.redis_image }}:{{ app_services.authentik.redis_version }}"
-    command: --save 60 1 --loglevel warning
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
-      start_period: 20s
-      interval: 30s
-      retries: 5
-      timeout: 3s
-    volumes:
-      - redis:/data
-
   server:
     image: "{{ app_services.authentik.image }}:{{ app_services.authentik.version }}"
     restart: unless-stopped
     command: server
     environment:
-      AUTHENTIK_REDIS__HOST: redis
       AUTHENTIK_POSTGRESQL__HOST: postgresql
       AUTHENTIK_POSTGRESQL__USER: authentik
       AUTHENTIK_POSTGRESQL__NAME: authentik
@@ -51,14 +37,12 @@ services:
       - "9443:9443"
     depends_on:
       - postgresql
-      - redis
 
   worker:
     image: "{{ app_services.authentik.image }}:{{ app_services.authentik.version }}"
     restart: unless-stopped
     command: worker
     environment:
-      AUTHENTIK_REDIS__HOST: redis
       AUTHENTIK_POSTGRESQL__HOST: postgresql
       AUTHENTIK_POSTGRESQL__USER: authentik
       AUTHENTIK_POSTGRESQL__NAME: authentik
@@ -72,10 +56,7 @@ services:
       - .env
     depends_on:
       - postgresql
-      - redis
 
 volumes:
   database:
-    driver: local
-  redis:
     driver: local

@@ -18,6 +18,20 @@
             "enabled": false
         },
         {
+            "matchDepTypes": [
+                "ak_postgresql"
+            ],
+            "allowedVersions": "16-alpine",
+            "description": "Authentik: cap Postgres major until upgrade docs reviewed"
+        },
+        {
+            "matchDepTypes": [
+                "pl_postgresql"
+            ],
+            "allowedVersions": "18-alpine",
+            "description": "Paperless: cap Postgres major until upgrade docs reviewed"
+        },
+        {
             "matchPackageNames": [
                 "ghcr.io/pelican/panel"
             ],
@@ -32,8 +46,9 @@
                 "ansible/inventory/group_vars/all/services\\.yml"
             ],
             "matchStrings": [
-                "\\s+image:\\s*[\"']?(?<depName>[^\"'\\n]+)[\"']?\\n\\s+version:\\s*[\"']?(?<currentValue>[^\"'\\n]+)[\"']?"
+                "\\s+(?<prefix>[a-z_]+)_image:\\s*[\"']?(?<depName>[^\"'\\n]+)[\"']?\\n\\s+[a-z_]+_version:\\s*[\"']?(?<currentValue>[^\"'\\n]+)[\"']?"
             ],
+            "depTypeTemplate": "{{{prefix}}}",
             "datasourceTemplate": "docker"
         },
         {
