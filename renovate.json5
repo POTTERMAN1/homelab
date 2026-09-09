@@ -89,14 +89,14 @@
                 'ghcr.io/goauthentik/server',
             ],
             groupName: 'Authentik Stack',
-            recreateClosed: true,
+            recreateWhen: 'always',
         },
         {
             matchDepTypes: [
                 'ak_postgresql',
             ],
             groupName: 'Authentik Stack',
-            recreateClosed: true,
+            recreateWhen: 'always',
         },
         {
             matchPackageNames: [
@@ -105,7 +105,7 @@
                 'apache/tika',
             ],
             groupName: 'Paperless Stack',
-            recreateClosed: true,
+            recreateWhen: 'always',
         },
         {
             matchDepTypes: [
@@ -113,7 +113,7 @@
                 'pl_redis',
             ],
             groupName: 'Paperless Stack',
-            recreateClosed: true,
+            recreateWhen: 'always',
         },
         {
             matchPackageNames: [
@@ -124,7 +124,7 @@
                 'fallenbagel/jellyseerr',
             ],
             groupName: 'Media Stack',
-            recreateClosed: true,
+            recreateWhen: 'always',
         },
         {
             matchPackageNames: [
@@ -135,7 +135,7 @@
                 'grafana/grafana',
             ],
             groupName: 'Monitoring Stack',
-            recreateClosed: true,
+            recreateWhen: 'always',
         },
         {
             matchPackageNames: [
@@ -146,7 +146,7 @@
                 'yannh/kubeconform',
             ],
             groupName: 'CI Lint Tools',
-            recreateClosed: true,
+            recreateWhen: 'always',
         },
     ],
     customManagers: [
@@ -157,7 +157,7 @@
                 'ansible/inventory/group_vars/all/services\\.yml',
             ],
             matchStrings: [
-                '\\s+(?<prefix>[a-z_]+)_image:\\s*[\"\']?(?<depName>[^\"\'\\n]+)[\"\']?\\n\\s+[a-z_]+_version:\\s*[\"\']?(?<currentValue>[^\"\'\\n]+)[\"\']?',
+                '\\s+(?<prefix>[a-z_]+)_image:\\s*["\']?(?<depName>[^"\'\\n]+)["\']?\\n\\s+[a-z_]+_version:\\s*["\']?(?<currentValue>[^"\'\\n]+)["\']?',
             ],
             depTypeTemplate: '{{{prefix}}}',
             datasourceTemplate: 'docker',
@@ -169,7 +169,7 @@
                 'ansible/inventory/group_vars/all/services\\.yml',
             ],
             matchStrings: [
-                '\\s+image:\\s*[\"\']?(?<depName>[^\"\'\\n]+)[\"\']?\\n\\s+version:\\s*[\"\']?(?<currentValue>[^\"\'\\n]+)[\"\']?',
+                '\\s+image:\\s*["\']?(?<depName>[^"\'\\n]+)["\']?\\n\\s+version:\\s*["\']?(?<currentValue>[^"\'\\n]+)["\']?',
             ],
             datasourceTemplate: 'docker',
         },
@@ -180,7 +180,7 @@
                 'ansible/inventory/group_vars/all/services\\.yml',
             ],
             matchStrings: [
-                '# renovate: datasource=(?<datasource>[a-zA-Z-]+) depName=(?<depName>[^\\s]+?)( versioning=(?<versioning>[^\\s]+))?\\n\\s+\\w+:\\s+\"(?<currentValue>[^\"]+)\"',
+                '# renovate: datasource=(?<datasource>[a-zA-Z-]+) depName=(?<depName>[^\\s]+?)( versioning=(?<versioning>[^\\s]+))?\\n\\s+\\w+:\\s+"(?<currentValue>[^"]+)"',
             ],
             versioningTemplate: '{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}',
         },
