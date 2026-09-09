@@ -89,9 +89,9 @@ app_services:
     root_path: "{{ global_docker_base_path }}/paperless"
     consume_path: "{{ global_nas_mount_path }}/paperless/consume"
     backup_path: "{{ global_nas_mount_path }}/paperless/backup"
-    redis_image: "redis"
+    pl_redis_image: "redis"
     # renovate: datasource=docker depName=redis
-    redis_version: "7-alpine"
+    pl_redis_version: "7-alpine"
     pl_postgresql_image: "postgres"
     # renovate: datasource=docker depName=postgres
     pl_postgresql_version: "18-alpine"

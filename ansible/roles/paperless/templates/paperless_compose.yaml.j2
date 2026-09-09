@@ -1,6 +1,6 @@
 services:
   paperless-redis:
-    image: "{{ app_services.paperless.redis_image }}:{{ app_services.paperless.redis_version }}"
+    image: "{{ app_services.paperless.pl_redis_image }}:{{ app_services.paperless.pl_redis_version }}"
     container_name: paperless-redis
     restart: unless-stopped
     volumes:
