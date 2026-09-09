@@ -13,7 +13,7 @@ all:
         pve-wings-vm-01:
         netcup-vps:
 
-          # Functional Groups
+    # Functional Groups
     proxmox:
       hosts:
         pve:
@@ -58,7 +58,7 @@ all:
       hosts:
         pve-wings-vm-01:
 
-          # Groups based on networks
+    # Groups based on networks
 
     external_network:
       hosts:
