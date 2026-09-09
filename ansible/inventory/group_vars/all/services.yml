@@ -89,7 +89,7 @@ app_services:
     pl_redis_image: "redis"
     pl_redis_version: "7-alpine"
     pl_postgresql_image: "postgres"
-    pl_postgresql_version: "18-alpine"
+    pl_postgresql_version: "16-alpine"
     gotenberg_image: "gotenberg/gotenberg"
     gotenberg_version: "8"
     tika_image: "apache/tika"
