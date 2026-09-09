@@ -137,6 +137,17 @@
             groupName: 'Monitoring Stack',
             recreateClosed: true,
         },
+        {
+            matchPackageNames: [
+                'hadolint/hadolint',
+                'terraform-linters/tflint',
+                'igorshubovych/markdownlint-cli',
+                'gitleaks/gitleaks',
+                'yannh/kubeconform',
+            ],
+            groupName: 'CI Lint Tools',
+            recreateClosed: true,
+        },
     ],
     customManagers: [
         {
