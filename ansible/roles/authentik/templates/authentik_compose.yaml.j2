@@ -11,7 +11,6 @@ services:
     volumes:
       - database:/var/lib/postgresql/data
     environment:
-      POSTGRES_PASSWORD: "{{ vault_authentik_pg_password }}"
       POSTGRES_USER: authentik
       POSTGRES_DB: authentik
     env_file:
@@ -25,8 +24,6 @@ services:
       AUTHENTIK_POSTGRESQL__HOST: postgresql
       AUTHENTIK_POSTGRESQL__USER: authentik
       AUTHENTIK_POSTGRESQL__NAME: authentik
-      AUTHENTIK_POSTGRESQL__PASSWORD: "{{ vault_authentik_pg_password }}"
-      AUTHENTIK_SECRET_KEY: "{{ vault_authentik_secret_key }}"
     volumes:
       - ./media:/media
       - ./custom-templates:/templates
@@ -46,8 +43,6 @@ services:
       AUTHENTIK_POSTGRESQL__HOST: postgresql
       AUTHENTIK_POSTGRESQL__USER: authentik
       AUTHENTIK_POSTGRESQL__NAME: authentik
-      AUTHENTIK_POSTGRESQL__PASSWORD: "{{ vault_authentik_pg_password }}"
-      AUTHENTIK_SECRET_KEY: "{{ vault_authentik_secret_key }}"
     volumes:
       - ./media:/media
       - ./certs:/certs

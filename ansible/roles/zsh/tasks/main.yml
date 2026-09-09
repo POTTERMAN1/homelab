@@ -11,7 +11,7 @@
       - eza
     state: present
     update_cache: true
-  when: ansible_os_family == 'Debian'
+  when: ansible_facts['os_family'] == 'Debian'
   become: true
   tags: zsh
 
@@ -27,7 +27,7 @@
       - eza
     state: present
     update_cache: true
-  when: ansible_os_family == 'Archlinux'
+  when: ansible_facts['os_family'] == 'Archlinux'
   become: true
   tags: zsh
 
