@@ -48,13 +48,6 @@ forgejo.potterman.party {
     reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:3000
 }
 
-# NAS
-nas.potterman.party {
-    import desec_tls
-    # OMV NAS ZT IP
-    reverse_proxy {{ hostvars['omv']['zerotier_ip'] }}:80
-}
-
 # Pihole | DNS Adblock
 pihole.potterman.party {
     import desec_tls

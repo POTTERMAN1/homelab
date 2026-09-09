@@ -1,29 +1,24 @@
 # Check if directories are present - installation prerequisites
 
-- name: Create monitoring directories
+- name: Create monitoring root directory
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ app_services.monitoring.root_path }}"
     state: directory
-    owner: "nobody"
-    group: "nogroup"
     mode: "0755"
-  loop:
-    - "{{ app_services.monitoring.root_path }}"
-    - "{{ app_services.monitoring.root_path }}/prometheus"
-    - "{{ app_services.monitoring.root_path }}/prometheus/data"
-    - "{{ app_services.monitoring.root_path }}/alertmanager"
   tags: monitoring
 
-- name: Create Grafana data directory with correct ownership
+- name: Create Prometheus config directory (container-owned, group-writable by potterman)
+  become: true
   ansible.builtin.file:
-    path: "{{ app_services.monitoring.root_path }}/grafana/data"
+    path: "{{ app_services.monitoring.root_path }}/prometheus"
     state: directory
-    owner: "472"
-    group: "472"
-    mode: "0755"
+    owner: "nobody"
+    group: "potterman"
+    mode: "0775"
   tags: monitoring
 
 - name: Set Prometheus data directory ownership
+  become: true
   ansible.builtin.file:
     path: "{{ app_services.monitoring.root_path }}/prometheus/data"
     state: directory
@@ -32,13 +27,35 @@
     mode: "0755"
   tags: monitoring
 
+- name: Create Alertmanager config directory (container-owned, group-writable by potterman)
+  become: true
+  ansible.builtin.file:
+    path: "{{ app_services.monitoring.root_path }}/alertmanager"
+    state: directory
+    owner: "nobody"
+    group: "potterman"
+    mode: "0775"
+  tags: monitoring
+
+- name: Create Grafana data directory with correct ownership
+  become: true
+  ansible.builtin.file:
+    path: "{{ app_services.monitoring.root_path }}/grafana/data"
+    state: directory
+    owner: "472"
+    group: "472"
+    mode: "0755"
+  tags: monitoring
+
 # Config
+# No `become` needed below — potterman writes via group membership on the
+# directories above, not via privilege escalation.
 
 - name: Deploy prometheus.yml
   ansible.builtin.template:
     src: prometheus.yml.j2
     dest: "{{ app_services.monitoring.root_path }}/prometheus/prometheus.yml"
-    mode: "0644"
+    mode: "0664"
   notify: Restart Prometheus
   tags: monitoring
 
@@ -46,7 +63,7 @@
   ansible.builtin.template:
     src: alertmanager.yml.j2
     dest: "{{ app_services.monitoring.root_path }}/alertmanager/alertmanager.yml"
-    mode: "0644"
+    mode: "0664"
   notify: Restart Alertmanager
   tags: monitoring
 
@@ -54,7 +71,7 @@
   ansible.builtin.template:
     src: alert_rules.yml.j2
     dest: "{{ app_services.monitoring.root_path }}/prometheus/alert_rules.yml"
-    mode: "0644"
+    mode: "0664"
   notify: Restart Prometheus
   tags: monitoring
 
