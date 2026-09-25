@@ -30,7 +30,6 @@
   roles:
     - homepage
     - authentik
-    - firefly
     - foundryvtt
     - pihole
     - media-stack
@@ -39,6 +38,7 @@
     - pelican
     - discord-bot
     - monitoring
+    - otodom_scraper
 
 - name: Kubernetes
   hosts: k3s

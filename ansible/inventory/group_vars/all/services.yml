@@ -103,22 +103,6 @@ app_services:
     internal_port: 30900
     # NodePort service on K3s — no root_path, not Docker-managed.
 
-    # Finances
-
-  firefly:
-    host: "debian-docker"
-    subdomain: "firefly"
-    domain: "potterman.party"
-    proxy_type: "forward_auth"
-    internal_port: 8090
-    root_path: "{{ global_docker_base_path }}/firefly"
-    image: "fireflyiii/core"
-    version: "version-6.6.3"
-    mariadb_image: "mariadb"
-    mariadb_version: "12.3"
-    cron_image: "alpine"
-    cron_version: "3.23.4"
-
   # Media
 
   jellyfin:
