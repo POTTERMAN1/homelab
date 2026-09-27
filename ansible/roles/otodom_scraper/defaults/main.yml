@@ -1,0 +1,61 @@
+# --- Paths & runtime ---
+otodom_scraper_root_path: "/opt/otodom_scraper"
+otodom_scraper_venv_path: "{{ otodom_scraper_root_path }}/venv"
+otodom_scraper_db_path: "{{ otodom_scraper_root_path }}/data/scraper.db"
+otodom_scraper_config_path: "{{ otodom_scraper_root_path }}/config.yaml"
+otodom_scraper_log_path: "/var/log/otodom_scraper"
+
+# --- System user ---
+otodom_scraper_user: "otodom_scraper"
+otodom_scraper_group: "otodom_scraper"
+
+# --- Scheduling (systemd OnCalendar syntax) ---
+otodom_scraper_run_schedule: "*-*-* 08,20:00:00"      # 2x/dzień
+otodom_scraper_digest_schedule: "Sun *-*-* 20:00:00"  # 1x/tydzień
+
+# --- Location ---
+otodom_scraper_voivodeship: "mazowieckie"
+otodom_scraper_city_slug: "warszawa/warszawa/warszawa"   # otodom powiela nazwę 3x w ścieżce
+otodom_scraper_exclude_districts: []
+# pełna lista dostępnych slugów (do referencji, nieużywana wprost):
+# bemowo, bialoleka, bielany, mokotow, ochota, praga-poludnie, praga-polnoc,
+# rembertow, srodmiescie, targowek, ursus, ursynow, wawer, wesola, wilanow,
+# wlochy, wola, zoliborz
+
+# --- Search filters ---
+otodom_scraper_min_area_m2: 60
+otodom_scraper_owner_type: "ALL"   # ownerTypeSingleSelect, dotyczy tylko endpointu mieszkanie
+
+# --- Endpoints (trzy osobne źródła danych, każdy inny schemat odpowiedzi) ---
+otodom_scraper_endpoints:
+  secondary_and_primary:
+    path: "wyniki/sprzedaz/mieszkanie/{{ otodom_scraper_voivodeship }}/{{ otodom_scraper_city_slug }}"
+    market_filter: ["PIERWOTNY", "WTORNY"]
+    area_min: "{{ otodom_scraper_min_area_m2 }}"
+    unit_level_price: true    # jedna oferta = jedna konkretna cena za mieszkanie
+  developer_investments:
+    path: "wyniki/sprzedaz/inwestycja/{{ otodom_scraper_voivodeship }}/{{ otodom_scraper_city_slug }}"
+    area_min: "{{ otodom_scraper_min_area_m2 }}"   # potwierdzone, filtr respektowany
+    unit_level_price: false   # tylko cena/m², konkretne ceny dopiero po wejściu w inwestycję
+
+# --- Bargain thresholds ---
+otodom_scraper_bargain_pct_below_median: 15   # % poniżej mediany dzielnica+rynek
+otodom_scraper_bargain_price_ceiling_default: 13000   # zł/m², dzielnice standardowe
+otodom_scraper_bargain_price_ceiling_premium: 17000   # zł/m², dzielnice drogie
+otodom_scraper_bargain_premium_districts:
+  - srodmiescie
+  - mokotow
+  - zoliborz
+  - powisle
+otodom_scraper_bargain_min_samples: 20   # min. próbek zanim mediana jest wiarygodna
+
+# --- Notifications ---
+otodom_scraper_notify_email_to: "changeme@example.com"
+otodom_scraper_smtp_host: "smtp.example.com"
+otodom_scraper_smtp_port: 587
+otodom_scraper_smtp_username: "changeme@example.com"
+# hasło SMTP -> vault_otodom_scraper_smtp_app_password
+
+# --- Scraper behaviour ---
+otodom_scraper_request_delay_seconds: 3   # throttling między requestami
+otodom_scraper_log_level: "INFO"

@@ -1,0 +1,13 @@
+[Unit]
+Description=Otodom Scraper - single run
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User={{ otodom_scraper_user }}
+Group={{ otodom_scraper_group }}
+WorkingDirectory={{ otodom_scraper_root_path }}
+ExecStart={{ otodom_scraper_venv_path }}/bin/python {{ otodom_scraper_root_path }}/src/scrape.py --config {{ otodom_scraper_config_path }}
+StandardOutput=append:{{ otodom_scraper_log_path }}/scraper.log
+StandardError=append:{{ otodom_scraper_log_path }}/scraper.log
