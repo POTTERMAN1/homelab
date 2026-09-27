@@ -1,7 +1,7 @@
 FROM python:3.14-slim
 
 # System dependencies + build tools (single layer - wget/unzip purged same layer to actually shrink image)
-# hadolint ignore=DL3008 Ignored deliberately, these are generally stable packages, no sense of pinning image at this scale
+# hadolint ignore=DL3008 # Ignored deliberately, these are generally stable packages, no sense of pinning image at this scale
 RUN apt-get update && apt-get install -y --no-install-recommends \
     shellcheck \
     git \
