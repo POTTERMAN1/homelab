@@ -1,0 +1,61 @@
+name: Staging to Main Promotion Reminder
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
+
+jobs:
+  check-and-remind:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout with full history
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+          fetch-depth: 0
+
+      - name: Check for pending commits
+        id: diff
+        run: |
+          COUNT=$(git rev-list origin/main..origin/staging --count)
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Check for existing open promotion PR
+        id: existing
+        if: steps.diff.outputs.count != '0'
+        run: |
+          RESPONSE=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            "https://forgejo.potterman.party/api/v1/repos/potterman/homelab/pulls?state=open&type=all")
+          EXISTS=$(echo "$RESPONSE" | jq '[.[] | select(.head.ref=="staging" and .base.ref=="main")] | length')
+          echo "exists=$EXISTS" >> "$GITHUB_OUTPUT"
+
+      - name: Generate changelog entry
+        id: changelog
+        if: steps.diff.outputs.count != '0' && steps.existing.outputs.exists == '0'
+        run: |
+          NEXT_VERSION=$(git-cliff --bumped-version origin/main..origin/staging)
+          git-cliff --unreleased --tag "$NEXT_VERSION" --prepend changelog.md origin/main..origin/staging
+          echo "version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Commit changelog
+        if: steps.diff.outputs.count != '0' && steps.existing.outputs.exists == '0'
+        run: |
+          git config user.name "homelab-ci[bot]"
+          git config user.email "ci@potterman.party"
+          git add changelog.md
+          git commit -m "chore(changelog): draft ${{ steps.changelog.outputs.version }} for promotion"
+          git push origin staging
+
+      - name: Create promotion PR
+        if: steps.diff.outputs.count != '0' && steps.existing.outputs.exists == '0'
+        run: |
+          curl -s -X POST \
+            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            "https://forgejo.potterman.party/api/v1/repos/potterman/homelab/pulls" \
+            -d '{
+              "head": "staging",
+              "base": "main",
+              "title": "Promote staging to main - v'"${{ steps.changelog.outputs.version }}"'",
+              "body": "Automated weekly promotion reminder. Changelog drafted - review and edit `changelog.md` before merging."
+            }'
