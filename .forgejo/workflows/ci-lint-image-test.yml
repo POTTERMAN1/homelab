@@ -9,6 +9,10 @@ on:
 jobs:
   build-test:
     runs-on: docker
+    container:
+      image: docker:27-cli
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
