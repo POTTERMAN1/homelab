@@ -42,6 +42,8 @@
   community.docker.docker_compose_v2:
     project_src: "{{ app_services.forgejo.root_path }}"
     state: present
-    build: "{{ 'always' if (forgejo_runner_dockerfile is changed or forgejo_runner_image_check.images | length == 0 or forgejo_force_build | default(false)) else 'never' }}"
+    build: "{{ 'always' if (forgejo_runner_dockerfile is changed or
+             forgejo_runner_image_check.images | length == 0 or
+             forgejo_force_build | default(false)) else 'never' }}"
     wait: true
   tags: forgejo

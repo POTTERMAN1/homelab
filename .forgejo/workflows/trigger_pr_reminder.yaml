@@ -3,6 +3,7 @@ name: Staging to Main Promotion Reminder
 on:
   schedule:
     - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
+  workflow_dispatch: {}
 
 jobs:
   check-and-remind:

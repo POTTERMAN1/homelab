@@ -129,4 +129,3 @@
     fail_msg: "Grafana health check failed"
     success_msg: "Grafana is healthy"
   tags: monitoring
-  
