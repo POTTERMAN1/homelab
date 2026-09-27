@@ -18,35 +18,6 @@
   register: forgejo_runner_dockerfile
   tags: forgejo
 
-- name: Ensure CI Lint build directory exists
-  become: true
-  ansible.builtin.file:
-    path: "{{ global_docker_base_path }}/ci-lint"
-    state: directory
-    owner: "1000"
-    group: "1000"
-    mode: "0755"
-  tags: forgejo
-
-- name: Render CI Lint Dockerfile
-  ansible.builtin.template:
-    src: templates/Dockerfile.ci-lint.j2
-    dest: "{{ global_docker_base_path }}/ci-lint/Dockerfile.ci-lint"
-    mode: "0644"
-  register: forgejo_ci_lint_dockerfile
-  tags: forgejo
-
-- name: Build CI Lint image
-  community.docker.docker_image:
-    name: potter-ci-lint
-    tag: latest
-    source: build
-    build:
-      path: "{{ global_docker_base_path }}/ci-lint"
-      dockerfile: Dockerfile.ci-lint
-    force_source: "{{ forgejo_ci_lint_dockerfile is changed }}"
-  tags: forgejo
-
 - name: Render Runner Config
   ansible.builtin.template:
     src: templates/runner_config.yaml.j2
@@ -61,10 +32,16 @@
     mode: "0644"
   tags: forgejo
 
+- name: Check if Forgejo runner image exists
+  community.docker.docker_image_info:
+    name: forgejo-forgejo-runner:latest
+  register: forgejo_runner_image_check
+  tags: forgejo
+
 - name: Start Forgejo stack
   community.docker.docker_compose_v2:
     project_src: "{{ app_services.forgejo.root_path }}"
     state: present
-    build: "{{ 'always' if (forgejo_runner_dockerfile is changed or forgejo_force_build | default(false)) else 'never' }}"
+    build: "{{ 'always' if (forgejo_runner_dockerfile is changed or forgejo_runner_image_check.images | length == 0 or forgejo_force_build | default(false)) else 'never' }}"
     wait: true
   tags: forgejo

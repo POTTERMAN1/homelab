@@ -212,30 +212,6 @@ app_services:
     internal_port: 8080
     root_path: "{{ global_docker_base_path }}/fluxer"
 
-  # CI Toolchain - not a service, version pins for potter-ci-lint image builds
-
-  ci_lint:
-    image: "python"
-    version: "3.14-slim"
-    # renovate: datasource=github-releases depName=gitleaks/gitleaks
-    gitleaks_version: "8.30.1"
-    # renovate: datasource=github-releases depName=terraform-linters/tflint
-    tflint_version: "0.63.1"
-    # renovate: datasource=github-releases depName=hadolint/hadolint
-    hadolint_version: "2.14.0"
-    # renovate: datasource=github-releases depName=yannh/kubeconform
-    kubeconform_version: "0.8.0"
-    # renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
-    markdownlint_version: "0.48.0"
-    # renovate: datasource=pypi depName=ansible
-    ansible_version: "14.4.0"
-    # renovate: datasource=pypi depName=ansible-lint
-    ansible_lint_version: "26.8.0"
-    # renovate: datasource=pypi depName=yamllint
-    yamllint_version: "1.38.0"
-    # renovate: datasource=github-releases depName=aquasecurity/trivy
-    trivy_version: "0.74.0"
-
   # Monotiring stack (Docker) # TODO: change to Kubernetes
 
   monitoring:

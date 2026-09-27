@@ -1,0 +1,51 @@
+FROM python:3.14-slim
+
+# System dependencies + build tools (single layer - wget/unzip purged same layer to actually shrink image)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    shellcheck \
+    git \
+    nodejs \
+    npm \
+    wget \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python linters - pinned explicitly, Renovate-tracked directly on the ARG lines below
+# renovate: datasource=pypi depName=ansible
+ARG ANSIBLE_VERSION=14.4.0
+# renovate: datasource=pypi depName=ansible-lint
+ARG ANSIBLE_LINT_VERSION=26.8.0
+# renovate: datasource=pypi depName=yamllint
+ARG YAMLLINT_VERSION=1.38.0
+
+RUN pip install --no-cache-dir \
+    ansible==${ANSIBLE_VERSION} \
+    ansible-lint==${ANSIBLE_LINT_VERSION} \
+    yamllint==${YAMLLINT_VERSION}
+
+# Node linters
+# renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
+ARG MARKDOWNLINT_VERSION=0.48.0
+
+RUN npm install -g markdownlint-cli@${MARKDOWNLINT_VERSION}
+
+# Security & IaC tools (single layer)
+# renovate: datasource=github-releases depName=gitleaks/gitleaks
+ARG GITLEAKS_VERSION=8.30.1
+# renovate: datasource=github-releases depName=terraform-linters/tflint
+ARG TFLINT_VERSION=0.63.1
+# renovate: datasource=github-releases depName=hadolint/hadolint
+ARG HADOLINT_VERSION=2.14.0
+# renovate: datasource=github-releases depName=yannh/kubeconform
+ARG KUBECONFORM_VERSION=0.8.0
+# renovate: datasource=github-releases depName=aquasecurity/trivy
+ARG TRIVY_VERSION=0.74.0
+
+RUN wget -qO- "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz -C /usr/local/bin gitleaks && \
+    wget -qO /tmp/tflint.zip "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/tflint_linux_amd64.zip" && \
+    unzip /tmp/tflint.zip -d /usr/local/bin && rm /tmp/tflint.zip && \
+    wget -qO /usr/local/bin/hadolint "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-Linux-x86_64" && \
+    chmod +x /usr/local/bin/hadolint && \
+    wget -qO- "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar xz -C /usr/local/bin kubeconform && \
+    wget -qO- "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" | tar xz -C /usr/local/bin trivy && \
+    apt-get purge -y wget unzip && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
