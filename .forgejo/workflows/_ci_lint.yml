@@ -1,10 +1,7 @@
 name: Reusable / Lint
 
 on:
-  workflow_call:
-    secrets:
-      ANSIBLE_VAULT_PASS:
-        required: true
+  workflow_call: {}
 
 jobs:
   lint:
