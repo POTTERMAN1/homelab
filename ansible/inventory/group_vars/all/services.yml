@@ -46,7 +46,7 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "codeberg.org/forgejo/forgejo"
-    version: "15"
+    version: "16"
     internal_port: 3000
     ssh_port: 2222
     root_path: "{{ global_docker_base_path }}/forgejo"
