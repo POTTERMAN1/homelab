@@ -10,9 +10,9 @@ on:
 
 jobs:
   lint:
-    uses: ./.forgejo/workflows/_ci-lint.yml
+    uses: ./.forgejo/workflows/_ci_lint.yml
     secrets:
       ANSIBLE_VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASS }}
 
   security:
-    uses: ./.forgejo/workflows/_ci-security.yml
+    uses: ./.forgejo/workflows/_ci_security.yml
