@@ -1,12 +1,10 @@
-name: CI / Linting & Security
+name: Reusable / Lint
+
 on:
-  push:
-    branches:
-      - staging
-  pull_request:
-    branches:
-      - staging
-      - main
+  workflow_call:
+    secrets:
+      ANSIBLE_VAULT_PASS:
+        required: true
 
 jobs:
   lint:
@@ -18,7 +16,7 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up Ansible Vault Password
         run: printf "%s" "${{ secrets.ANSIBLE_VAULT_PASS }}" > ~/.ansible_vault_pass
@@ -53,10 +51,3 @@ jobs:
 
       - name: Run Kubeconform
         run: find kubernetes -name '*.yaml' | xargs -r kubeconform -strict
-
-      # --- Security ---
-      - name: Run Gitleaks
-        run: gitleaks detect --source . --verbose
-
-      - name: Run Trivy (filesystem scan)
-        run: trivy fs --severity CRITICAL --exit-code 1 .

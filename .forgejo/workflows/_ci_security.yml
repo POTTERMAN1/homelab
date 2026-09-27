@@ -1,0 +1,22 @@
+name: Reusable / Security
+
+on:
+  workflow_call: {}
+
+jobs:
+  security:
+    runs-on: docker
+    timeout-minutes: 2
+    container:
+      image: potter-ci-lint:latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full history required — gitleaks scans commits, not just the working tree
+
+      - name: Run Gitleaks
+        run: gitleaks detect --source . --verbose
+
+      - name: Run Trivy (filesystem scan)
+        run: trivy fs --severity CRITICAL --exit-code 1 .
