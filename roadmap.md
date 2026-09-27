@@ -43,6 +43,7 @@
 - [ ] wger — self-hosted fitness/workout tracker; hold pending hands-on trial (Django-admin-style UI, no climbing-native grade/route fields — bouldering would go in as generic custom exercises)
 
 **Evaluated, deliberately not adopted:**
+
 - Watchtower — auto-pull conflicts with Renovate's gated, PR-reviewed update workflow
 - Komodo / Dockhand — same auto-update conflict; Komodo is modular enough to revisit if only the compose-editing UI is wanted (auto-update disabled)
 - Mealie — not needed currently
