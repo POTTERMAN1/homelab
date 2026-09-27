@@ -8,7 +8,7 @@ jobs:
     runs-on: docker
     timeout-minutes: 2
     container:
-      image: potter-ci-lint:latest
+      image: forgejo.potterman.party/potterman/homelab/potter-ci-lint:${{ vars.CI_LINT_IMAGE_SHA }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4

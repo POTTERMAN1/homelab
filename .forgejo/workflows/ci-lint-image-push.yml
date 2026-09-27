@@ -1,0 +1,41 @@
+name: CI Lint Image / Build & Push
+
+on:
+  push:
+    branches: [staging]
+    paths: ["ansible/roles/forgejo/templates/Dockerfile.ci-lint"]
+  workflow_dispatch: {}
+
+jobs:
+  build-push:
+    runs-on: docker
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Log in to Forgejo registry
+        run: echo "${{ secrets.FG_API_TOKEN }}" | docker login forgejo.potterman.party -u potterman --password-stdin
+
+      - name: Build image
+        run: |
+          docker build \
+            -t forgejo.potterman.party/potterman/homelab/potter-ci-lint:${GITHUB_SHA::7} \
+            -f ansible/roles/forgejo/templates/Dockerfile.ci-lint \
+            ansible/roles/forgejo/templates
+
+      - name: Push image
+        run: docker push forgejo.potterman.party/potterman/homelab/potter-ci-lint:${GITHUB_SHA::7}
+
+      - name: Set CI_LINT_IMAGE_SHA variable
+        run: |
+          set -euo pipefail
+          SHA="${GITHUB_SHA::7}"
+          URL="https://forgejo.potterman.party/api/v1/repos/potterman/homelab/actions/variables/CI_LINT_IMAGE_SHA"
+          AUTH="Authorization: token ${{ secrets.FG_API_TOKEN }}"
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "$AUTH" -H "Content-Type: application/json" -d "{\"value\":\"$SHA\"}" "$URL")
+          if [ "$STATUS" = "409" ]; then
+            curl -sf -X PUT -H "$AUTH" -H "Content-Type: application/json" -d "{\"value\":\"$SHA\"}" "$URL"
+          elif [ "$STATUS" -ge 300 ]; then
+            echo "Unexpected status $STATUS creating variable" >&2
+            exit 1
+          fi

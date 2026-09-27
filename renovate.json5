@@ -188,6 +188,16 @@
             ],
             versioningTemplate: '{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}',
         },
+        {
+            customType: 'regex',
+            managerFilePatterns: [
+                'ansible/roles/forgejo/templates/Dockerfile\\.ci-lint',
+            ],
+            matchStrings: [
+                '# renovate: datasource=(?<datasource>[a-zA-Z-]+) depName=(?<depName>[^\\s]+?)( versioning=(?<versioning>[^\\s]+))?\\nARG \\w+=(?<currentValue>[^\\n]+)',
+            ],
+            versioningTemplate: '{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}',
+        },
     ],
     prHourlyLimit: 0,
     prConcurrentLimit: 0,
