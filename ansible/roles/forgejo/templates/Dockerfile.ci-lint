@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # renovate: datasource=pypi depName=ansible
 ARG ANSIBLE_VERSION=14.4.0
 # renovate: datasource=pypi depName=ansible-lint
-ARG ANSIBLE_LINT_VERSION=26.8.0
+ARG ANSIBLE_LINT_VERSION=26.9.0
 # renovate: datasource=pypi depName=yamllint
 ARG YAMLLINT_VERSION=1.38.0
 
@@ -25,7 +25,7 @@ RUN pip install --no-cache-dir \
 
 # Node linters
 # renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
-ARG MARKDOWNLINT_VERSION=0.48.0
+ARG MARKDOWNLINT_VERSION=0.49.1
 
 RUN npm install -g markdownlint-cli@${MARKDOWNLINT_VERSION}
 
@@ -33,9 +33,9 @@ RUN npm install -g markdownlint-cli@${MARKDOWNLINT_VERSION}
 # renovate: datasource=github-releases depName=gitleaks/gitleaks
 ARG GITLEAKS_VERSION=8.30.1
 # renovate: datasource=github-releases depName=terraform-linters/tflint
-ARG TFLINT_VERSION=0.63.1
+ARG TFLINT_VERSION=0.64.0
 # renovate: datasource=github-releases depName=hadolint/hadolint
-ARG HADOLINT_VERSION=2.14.0
+ARG HADOLINT_VERSION=2.15.1
 # renovate: datasource=github-releases depName=yannh/kubeconform
 ARG KUBECONFORM_VERSION=0.8.0
 # renovate: datasource=github-releases depName=aquasecurity/trivy
