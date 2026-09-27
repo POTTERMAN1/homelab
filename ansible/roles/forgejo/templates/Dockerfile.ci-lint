@@ -1,6 +1,7 @@
 FROM python:3.14-slim
 
 # System dependencies + build tools (single layer - wget/unzip purged same layer to actually shrink image)
+# hadolint ignore=DL3008 Ignored deliberately, these are generally stable packages, no sense of pinning image at this scale
 RUN apt-get update && apt-get install -y --no-install-recommends \
     shellcheck \
     git \
@@ -40,6 +41,8 @@ ARG HADOLINT_VERSION=2.15.1
 ARG KUBECONFORM_VERSION=0.8.0
 # renovate: datasource=github-releases depName=aquasecurity/trivy
 ARG TRIVY_VERSION=0.74.0
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 RUN wget -qO- "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz -C /usr/local/bin gitleaks && \
     wget -qO /tmp/tflint.zip "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/tflint_linux_amd64.zip" && \
