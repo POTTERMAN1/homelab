@@ -8,6 +8,10 @@ on:
     branches:
       - staging
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     uses: ./.forgejo/workflows/_ci_lint.yml
