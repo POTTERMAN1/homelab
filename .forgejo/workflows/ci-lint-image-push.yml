@@ -10,9 +10,10 @@ jobs:
   build-push:
     runs-on: docker
     container:
-      image: docker:27-cli
+      image: forgejo-forgejo-runner:latest
       volumes:
         - /var/run/docker.sock:/var/run/docker.sock
+      options: "--group-add=989"
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
