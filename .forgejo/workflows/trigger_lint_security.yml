@@ -1,0 +1,18 @@
+name: CI / Linting & Security
+
+on:
+  push:
+    branches:
+      - staging
+  pull_request:
+    branches:
+      - staging
+
+jobs:
+  lint:
+    uses: ./.forgejo/workflows/_ci-lint.yml
+    secrets:
+      ANSIBLE_VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASS }}
+
+  security:
+    uses: ./.forgejo/workflows/_ci-security.yml
