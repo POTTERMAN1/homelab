@@ -6,9 +6,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     shellcheck \
     git \
     nodejs \
+    curl \
     npm \
     wget \
     unzip \
+    jq \
     && rm -rf /var/lib/apt/lists/*
 
 # Python linters - pinned explicitly, Renovate-tracked directly on the ARG lines below
