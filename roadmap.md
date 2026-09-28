@@ -40,14 +40,6 @@
 - [ ] Navidrome — Subsonic-API-compatible music streaming server
 - [ ] Dawarich — self-hosted location history (Google Timeline alternative), ingests GPX/phone exports
 - [ ] AdventureLog — self-hosted trip planning + adventure/waypoint logging, collaborative itineraries (complements Dawarich: past vs. planned travel)
-- [ ] wger — self-hosted fitness/workout tracker; hold pending hands-on trial (Django-admin-style UI, no climbing-native grade/route fields — bouldering would go in as generic custom exercises)
-
-**Evaluated, deliberately not adopted:**
-
-- Watchtower — auto-pull conflicts with Renovate's gated, PR-reviewed update workflow
-- Komodo / Dockhand — same auto-update conflict; Komodo is modular enough to revisit if only the compose-editing UI is wanted (auto-update disabled)
-- Mealie — not needed currently
-- Actual Budget — already committed to YNAB for the Firefly replacement
 
 ### Shell Standardisation
 
@@ -62,15 +54,15 @@
 - [x] Configure `unattended-upgrades` for security patches across all Debian nodes
 - [x] NFS permanent ownership fix — `all_squash,anonuid=1000,anongid=1000` in `/etc/exports` on PVE
 - [x] `ncdu` added to `common` role baseline utilities
-- [ ] Check `debian-docker` disk usage (flagged red at 89.3%) — `docker system df` / prune audit before it becomes an outage
+- [x] Check `debian-docker` disk usage (flagged red at 89.3%) — `docker system df` / prune audit before it becomes an outage
 - [ ] `debian-docker` memory management — per-container `mem_limit` / `deploy.resources.limits.memory` in compose Jinja2 templates (currently unconstrained); `systemd-oomd` or `earlyoom` as host-level stopgap before limits exist; pairs with cAdvisor once `observability-agent` role deploys and a `HighMemoryUsage` alert rule (see Monitoring)
-- [ ] Migrate docker role's `apt_repository` → `deb822_repository` (deprecated, removed in ansible-core 2.25)
-- [ ] Fix `ansible-main` excluded from `common` play
+- [x] Migrate docker role's `apt_repository` → `deb822_repository` (deprecated, removed in ansible-core 2.25)
+- [x] Fix `ansible-main` excluded from `common` play — re-ran hardening play scoped via `--limit ansible-main`; joined to ZeroTier (was never added — oversight, not a deliberate boundary) and fixed the LXC's missing `/dev/net/tun` device passthrough (host-level `tun` kernel module + Proxmox `dev0:` passthrough — done as a manual `/etc/pve/lxc/105.conf` edit since Proxmox's RBAC layer rejects `device_passthrough` from any API-token-authenticated caller, even root's own token, so Terraform couldn't apply it directly; tracked as debt below)
 - [x] Remove Docker node-exporter container from monitoring compose (conflicts with native binary)
 - [ ] Audit all hosts for manually installed packages not in Ansible baseline
 - [ ] Ansible `maintenance` role — Docker prune, journal vacuum, apt autoremove
 - [ ] Monthly full update cycle — notification, approval gate, PBS snapshot before applying
-- [ ] Validate `common` role hardening hasn't drifted on long-running hosts
+- [x] Validate `common` role hardening hasn't drifted on long-running hosts
 - [ ] Add `iperf3` to `common` role baseline package list
 - [ ] CachyOS debloating script
 - [ ] `cachy-cleanup.sh` — complete `health_report` function (`systemctl --failed`, kernel reboot detection, pending updates, `.pacnew` files, foreign packages via `pacman -Qm`)
@@ -90,7 +82,7 @@
 
 ## Phase 3: Observability, Security & GitOps
 
-### Monitoring Stack (Docker — Academy Tasks)
+### Monitoring Stack
 
 - [x] Prometheus + Grafana + Alertmanager + Blackbox Exporter deployed via Ansible `monitoring` role on `debian-docker`
 - [x] node_exporter native binary deployed to all non-workstation hosts via `common` role
@@ -98,7 +90,6 @@
 - [x] Alert rules — `AppDown` (2min), `HighErrorRate` (5min >5%)
 - [ ] `HighMemoryUsage` alert rule — pairs with cAdvisor via `observability-agent` role, feeds into `debian-docker` memory management work
 - [x] Grafana dashboard — Node Exporter Full (ID 1860), App Monitoring folder (RPS, error rate, p95 latency)
-- [ ] Dozzle — lightweight Docker-socket log viewer, stopgap for `debian-docker` until Alloy → Loki lands below
 - [ ] Remove Docker node-exporter from monitoring compose (conflicts with native binary on `debian-docker`)
 - [ ] node_exporter on CachyOS workstation (manual or workstation play)
 - [ ] Wire Alertmanager → ntfy once ntfy role is deployed
@@ -131,7 +122,8 @@
 
 ### Security Scanning & Intelligence
 
-- [x] Add Trivy to `potter-ci-lint` CI image (supply chain compromise in 0.69.4–0.69.6 cleared, safe to add)
+- [x] Add Trivy to `potter-ci-lint` CI image (supply chain compromise in 0.69.4–0.69.6 cleared, safe to add) — installed at 0.74.0, well clear of the compromised range; binary present in the image but **not yet invoked anywhere** — no scan step exists in `_ci_lint.yml`/`_ci_security.yml` yet
+- [ ] Wire Trivy into a scan step — decide scope (`trivy fs`/`trivy config` against repo vs. `trivy image` against deployed images — likely want both eventually) and fail policy (advisory vs. blocking) before gating anything on it
 - [ ] Trivy scheduled scans via Ansible systemd timer — `trivy fs /` per host, JSON → Loki via Alloy
 - [ ] CrowdSec — pair with or replace Fail2Ban on Netcup VPS; shared/crowdsourced threat intel vs. purely local log-pattern matching, given the recent SSH-lockout/firewall recovery there
 - [ ] NVD API script — query by CPE strings for stack-relevant CVEs, push to ntfy + FreshRSS
@@ -147,6 +139,21 @@
 - [ ] IT security news, game industry news & financial news
 - [ ] Deploy FreshRSS for feed aggregation
 
+### CI/CD Pipeline Hardening
+
+- [x] Split lint/security into reusable workflows (`_ci_lint.yml`, `_ci_security.yml`) — naming convention: `_`-prefix = reusable, `trigger_`-prefix = entry point
+- [x] `fetch-depth` corrected per job — `1` for lint (no history needed), `0` for security (gitleaks needs commit history)
+- [x] Direct push to `main` disabled — forces all changes through PR
+- [x] Branch protection — required status checks must reference exact per-job check names (`CI / Linting & Security / lint (pull_request)`, not the parent workflow name)
+- [x] Concurrency guard on `trigger_lint_security.yml` — stops the `push`+`pull_request` double-trigger on merge from running the same checks twice to completion
+- [x] `potter-ci-lint` image build/push pipeline — SHA-pinned via a self-updating `CI_LINT_IMAGE_SHA` repo variable (POST-then-PUT, no manual seeding); BuildKit cache mounts on the apt/pip/npm layers + buildx plugin added to the runner image, so a top-layer edit no longer forces a full cascade rebuild of the wget-fetched security tools below it
+- [x] Real ansible-lint/hadolint/yamllint findings fixed along the way (invalid `deb822_repository` params, missing `SHELL pipefail` before a `wget | tar` chain, line-length/EOF issues)
+- [x] Forgejo → GitHub mirror workflow (`trigger_mirror.yml`) — GitHub App auth (Contents + Commit statuses, `homelab`-only, no webhook/OAuth), daily self-healing schedule (`--force` removed), commit status reporting; verified end-to-end this session (fixed a 401 from Forgejo's `github.api_url` context leaking into the token-mint call, and a 422 from unreliable local `git rev-parse HEAD` on the runner's reused workspace — now derives the SHA via `git ls-remote` post-push)
+- [x] Weekly staging → main promotion reminder (`trigger_pr_reminder.yaml`) — commit-count diff + existing-open-PR guard, no auto-merge (opens a PR for manual review only, branch protection still applies); verified end-to-end this session (missing `jq`/`curl`/`buildx` in the runner image, a wrong image reference, a stale `CI_LINT_IMAGE_SHA`)
+- [x] `git-cliff` changelog automation — `main..staging` diff rendered into `changelog.md` on every reminder run; plain commit-range mode (no tag/semver anchoring, since this is a promotion-review diff, not release notes); `filter_unconventional = false` with an `Other` catch-all so non-conventional commits surface for review instead of vanishing; bot-owned section bounded by `<!-- git-cliff:auto:start/end -->` markers so hand-written edits outside them survive regeneration; merge commits kept deliberately (no `skip: true`) for audit trail
+- [ ] Node/markdownlint-cli version mismatch in `Dockerfile.ci-lint` — apt `nodejs` resolves to v20, `markdownlint-cli`'s pinned version needs Node ≥22; currently only an `EBADENGINE` warning, not yet a hard failure; fix not applied (pin via NodeSource apt repo, or multi-stage `COPY --from=node:22-slim`)
+- [ ] Runner scheduling anomaly — `lint`/`security` jobs on `trigger_lint_security.yml` occasionally stick permanently "pending"; an auto-created `-1` successor always runs and succeeds, so not currently blocking; ruled out webhook duplication, mirrors, git-sync, duplicate workflows, multiple runners — suspected transient runner state, revisit if it recurs on a clean day
+
 ### Renovate & Container Lifecycle
 
 - [x] Deploy Renovate on Forgejo — `.renovaterc.json`, custom `fileMatch` for `services.yml`
@@ -154,6 +161,7 @@
 - [ ] Automated pipeline: Renovate PR → lint → merge → Ansible redeploy
 - [x] Move hardcoded PostgreSQL and Redis versions in `authentik_compose.yaml.j2` to `services.yml`
 - [x] Pin all tool versions in `potter-ci-lint` Dockerfile
+- [x] `customManager` for `# renovate:` ARG-pin comments in `Dockerfile.ci-lint` (native `dockerfile` manager doesn't support that convention) — `markdownlint-cli` and `git-cliff` both grouped into `CI Lint Tools` so toolchain bumps land in one PR
 - [ ] PyPI-datasource `customManager` for Discord bot deps (pycord, aiosqlite, aiohttp) — currently untracked despite a comment claiming otherwise; different regex shape than existing Docker-image managers
 
 ### ArgoCD
