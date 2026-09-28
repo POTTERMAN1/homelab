@@ -20,7 +20,7 @@ jobs:
 
       - name: Build image (no push)
         run: |
-          docker build \
+          DOCKER_BUILDKIT=1 docker build \
             -t potter-ci-lint:pr-test \
             -f ansible/roles/forgejo/templates/Dockerfile.ci-lint \
             ansible/roles/forgejo/templates

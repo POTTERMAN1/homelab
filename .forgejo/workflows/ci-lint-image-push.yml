@@ -23,7 +23,7 @@ jobs:
 
       - name: Build image
         run: |
-          docker build \
+          DOCKER_BUILDKIT=1 docker build \
             -t forgejo.potterman.party/potterman/homelab/potter-ci-lint:${GITHUB_SHA::7} \
             -f ansible/roles/forgejo/templates/Dockerfile.ci-lint \
             ansible/roles/forgejo/templates

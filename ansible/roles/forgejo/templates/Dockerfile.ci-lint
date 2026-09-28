@@ -1,8 +1,14 @@
+# syntax=docker/dockerfile:1
 FROM python:3.14-slim
 
 # System dependencies + build tools (single layer - wget/unzip purged same layer to actually shrink image)
+# Cache-mounted: /var/cache/apt and /var/lib/apt/lists persist across builds on the host's
+# BuildKit cache, independent of this layer's own validity — a change to this instruction
+# list still re-executes the layer, but skips the network fetch for anything unchanged.
 # hadolint ignore=DL3008 # Ignored deliberately, these are generally stable packages, no sense of pinning image at this scale
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    apt-get update && apt-get install -y --no-install-recommends \
     shellcheck \
     git \
     nodejs \
@@ -10,8 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     npm \
     wget \
     unzip \
-    jq \
-    && rm -rf /var/lib/apt/lists/*
+    jq
 
 # Python linters - pinned explicitly, Renovate-tracked directly on the ARG lines below
 # renovate: datasource=pypi depName=ansible
@@ -21,7 +26,10 @@ ARG ANSIBLE_LINT_VERSION=26.9.0
 # renovate: datasource=pypi depName=yamllint
 ARG YAMLLINT_VERSION=1.38.0
 
-RUN pip install --no-cache-dir \
+# --no-cache-dir removed deliberately - it discarded pip's own download cache, which
+# defeats the point of the mount below. The mount now owns that cache instead.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install \
     ansible==${ANSIBLE_VERSION} \
     ansible-lint==${ANSIBLE_LINT_VERSION} \
     yamllint==${YAMLLINT_VERSION}
@@ -30,7 +38,8 @@ RUN pip install --no-cache-dir \
 # renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
 ARG MARKDOWNLINT_VERSION=0.49.1
 
-RUN npm install -g markdownlint-cli@${MARKDOWNLINT_VERSION}
+RUN --mount=type=cache,target=/root/.npm \
+    npm install -g markdownlint-cli@${MARKDOWNLINT_VERSION}
 
 # Security & IaC tools (single layer)
 # renovate: datasource=github-releases depName=gitleaks/gitleaks
@@ -46,6 +55,9 @@ ARG TRIVY_VERSION=0.74.0
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
+# No cache mount here - these are one-shot GitHub release tarballs, not a package-manager
+# cache directory, so there's nothing standard to hook into. This layer still benefits from
+# ordinary Docker layer caching as long as the apt layer above it doesn't change.
 RUN wget -qO- "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz -C /usr/local/bin gitleaks && \
     wget -qO /tmp/tflint.zip "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/tflint_linux_amd64.zip" && \
     unzip /tmp/tflint.zip -d /usr/local/bin && rm /tmp/tflint.zip && \
