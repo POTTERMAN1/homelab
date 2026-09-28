@@ -1,0 +1,17 @@
+name: discord-bot
+
+services:
+  discord-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: discord-bot
+    restart: unless-stopped
+    environment:
+      DISCORD_BOT_TOKEN: "{{ vault_discord_bot_token }}"
+      DISCORD_GUILD_ID: "{{ vault_discord_guild_id }}"
+    volumes:
+      - discord_bot_data:/data
+
+volumes:
+  discord_bot_data:

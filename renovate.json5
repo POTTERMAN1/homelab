@@ -1,0 +1,205 @@
+{
+    $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+    extends: [
+        'config:best-practices',
+    ],
+    configMigration: false,
+    osvVulnerabilityAlerts: true,
+    dependencyDashboardLabels: [
+        'dependencies',
+    ],
+    // staging is the live source of truth - main is stale/promotion-only
+    baseBranchPatterns: [
+        'staging',
+    ],
+    packageRules: [
+        {
+            // No stable download URL exists - Foundry releases are gated behind an
+            // authenticated, session-based link. Update manually, see docs/troubleshooting/renovate.md
+            matchPackageNames: [
+                'foundryvtt/foundryvtt-docker',
+            ],
+            enabled: false,
+        },
+        {
+            matchDepTypes: [
+                'ak_postgresql',
+            ],
+            allowedVersions: '16-alpine',
+            description: 'Authentik: cap Postgres major until upgrade docs reviewed',
+        },
+        {
+            matchDepTypes: [
+                'pl_postgresql',
+            ],
+            allowedVersions: '18-alpine',
+            description: 'Paperless: cap Postgres major until upgrade docs reviewed',
+        },
+        {
+            // v1.0.0-beta* and 1.0.0-beta* tags coexist inconsistently upstream -
+            // normalize the leading 'v' so semver comparison works correctly
+            matchPackageNames: [
+                'ghcr.io/pelican/panel',
+            ],
+            extractVersion: '^v?(?<version>.*)$',
+            versioning: 'semver',
+        },
+        {
+            // Grouped mega-PR proved unwieldy to review - revisit with per-dependency grouping later
+            matchUpdateTypes: [
+                'pinDigest',
+            ],
+            enabled: false,
+        },
+        // --- Versioning overrides (moved out of services.yml comments) ---
+        {
+            matchPackageNames: [
+                'jellyfin/jellyfin',
+                'fallenbagel/jellyseerr',
+                'linuxserver/sonarr',
+                'linuxserver/radarr',
+                'linuxserver/prowlarr',
+                'linuxserver/sabnzbd',
+                'ghcr.io/gethomepage/homepage',
+            ],
+            versioning: 'semver',
+        },
+        {
+            matchPackageNames: [
+                'pihole/pihole',
+                'ghcr.io/goauthentik/server',
+            ],
+            versioning: 'loose',
+        },
+        {
+            matchPackageNames: [
+                'docker.io/library/postgres',
+            ],
+            versioning: 'semver',
+        },
+        // --- Stack groupings (mirror actual Compose project boundaries) ---
+        {
+            matchManagers: [
+                'ansible-galaxy',
+            ],
+            groupName: 'Ansible Collections',
+        },
+        {
+            matchPackageNames: [
+                'ghcr.io/goauthentik/server',
+            ],
+            groupName: 'Authentik Stack',
+            recreateWhen: 'always',
+        },
+        {
+            matchDepTypes: [
+                'ak_postgresql',
+            ],
+            groupName: 'Authentik Stack',
+            recreateWhen: 'always',
+        },
+        {
+            matchPackageNames: [
+                'ghcr.io/paperless-ngx/paperless-ngx',
+                'gotenberg/gotenberg',
+                'apache/tika',
+            ],
+            groupName: 'Paperless Stack',
+            recreateWhen: 'always',
+        },
+        {
+            matchDepTypes: [
+                'pl_postgresql',
+                'pl_redis',
+            ],
+            groupName: 'Paperless Stack',
+            recreateWhen: 'always',
+        },
+        {
+            matchPackageNames: [
+                'linuxserver/sonarr',
+                'linuxserver/radarr',
+                'linuxserver/prowlarr',
+                'linuxserver/sabnzbd',
+                'fallenbagel/jellyseerr',
+            ],
+            groupName: 'Media Stack',
+            recreateWhen: 'always',
+        },
+        {
+            matchPackageNames: [
+                'prom/prometheus',
+                'prom/alertmanager',
+                'prom/node-exporter',
+                'prom/blackbox-exporter',
+                'grafana/grafana',
+            ],
+            groupName: 'Monitoring Stack',
+            recreateWhen: 'always',
+        },
+        {
+            matchPackageNames: [
+                'hadolint/hadolint',
+                'terraform-linters/tflint',
+                'igorshubovych/markdownlint-cli',
+                'gitleaks/gitleaks',
+                'yannh/kubeconform',
+                'aquasecurity/trivy',
+                'ansible',
+                'ansible-lint',
+                'yamllint',
+            ],
+            groupName: 'CI Lint Tools',
+            recreateWhen: 'always',
+        },
+    ],
+    customManagers: [
+        {
+            // Primary image + version pairs, e.g. image: / version:
+            customType: 'regex',
+            managerFilePatterns: [
+                'ansible/inventory/group_vars/all/services\\.yml',
+            ],
+            matchStrings: [
+                '\\s+(?<prefix>[a-z_]+)_image:\\s*["\']?(?<depName>[^"\'\\n]+)["\']?\\n\\s+[a-z_]+_version:\\s*["\']?(?<currentValue>[^"\'\\n]+)["\']?',
+            ],
+            depTypeTemplate: '{{{prefix}}}',
+            datasourceTemplate: 'docker',
+        },
+        {
+            // Top-level image: / version: pairs (no prefix, e.g. authentik.image/version)
+            customType: 'regex',
+            managerFilePatterns: [
+                'ansible/inventory/group_vars/all/services\\.yml',
+            ],
+            matchStrings: [
+                '\\s+image:\\s*["\']?(?<depName>[^"\'\\n]+)["\']?\\n\\s+version:\\s*["\']?(?<currentValue>[^"\'\\n]+)["\']?',
+            ],
+            datasourceTemplate: 'docker',
+        },
+        {
+            // Version-only entries with no *_image sibling — requires explicit comment annotation
+            customType: 'regex',
+            managerFilePatterns: [
+                'ansible/inventory/group_vars/all/services\\.yml',
+            ],
+            matchStrings: [
+                '# renovate: datasource=(?<datasource>[a-zA-Z-]+) depName=(?<depName>[^\\s]+?)( versioning=(?<versioning>[^\\s]+))?\\n\\s+\\w+:\\s+"(?<currentValue>[^"]+)"',
+            ],
+            versioningTemplate: '{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}',
+        },
+        {
+            customType: 'regex',
+            managerFilePatterns: [
+                'ansible/roles/forgejo/templates/Dockerfile\\.ci-lint',
+            ],
+            matchStrings: [
+                '# renovate: datasource=(?<datasource>[a-zA-Z-]+) depName=(?<depName>[^\\s]+?)( versioning=(?<versioning>[^\\s]+))?\\nARG \\w+=(?<currentValue>[^\\n]+)',
+            ],
+            versioningTemplate: '{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}',
+        },
+    ],
+    prHourlyLimit: 0,
+    prConcurrentLimit: 0,
+    branchConcurrentLimit: 50,
+}

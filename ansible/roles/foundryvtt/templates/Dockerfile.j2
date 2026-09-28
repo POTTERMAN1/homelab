@@ -1,4 +1,5 @@
 FROM node:24-slim
+LABEL version="{{ app_services.foundryvtt.foundry_version }}"
 # unzip install to unpack FoundryVTT during image build
 RUN apt-get update && apt-get install -y --no-install-recommends unzip \
     && rm -rf /var/lib/apt/lists/*

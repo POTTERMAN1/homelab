@@ -16,10 +16,3 @@ infra_services:
     domain: "potterman.party"
     proxy_type: "tls_skip"
     internal_port: 8007
-
-  nas:
-    host: "omv"
-    subdomain: "nas"
-    domain: "potterman.party"
-    proxy_type: "standard"
-    internal_port: 80

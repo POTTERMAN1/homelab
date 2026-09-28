@@ -2,5 +2,12 @@ FROM {{ app_services.forgejo.runner_image }}:{{ app_services.forgejo.runner_vers
 USER root
 RUN addgroup -g 989 docker
 RUN adduser -u 1000 -D runner && addgroup runner docker
-RUN apk add --no-cache docker-cli nodejs npm bash
+RUN apk add --no-cache docker-cli nodejs npm bash curl
+# renovate: datasource=github-releases depName=docker/buildx
+ARG BUILDX_VERSION=0.37.1
+
+RUN mkdir -p /usr/local/lib/docker/cli-plugins && \
+    wget -qO /usr/local/lib/docker/cli-plugins/docker-buildx \
+    "https://github.com/docker/buildx/releases/download/v${BUILDX_VERSION}/buildx-v${BUILDX_VERSION}.linux-amd64" && \
+    chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
 USER 1000:1000

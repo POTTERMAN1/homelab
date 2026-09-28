@@ -1,0 +1,131 @@
+# Check if directories are present - installation prerequisites
+
+- name: Create monitoring root directory
+  ansible.builtin.file:
+    path: "{{ app_services.monitoring.root_path }}"
+    state: directory
+    mode: "0755"
+  tags: monitoring
+
+- name: Create Prometheus config directory (container-owned, group-writable by potterman)
+  become: true
+  ansible.builtin.file:
+    path: "{{ app_services.monitoring.root_path }}/prometheus"
+    state: directory
+    owner: "nobody"
+    group: "potterman"
+    mode: "0775"
+  tags: monitoring
+
+- name: Set Prometheus data directory ownership
+  become: true
+  ansible.builtin.file:
+    path: "{{ app_services.monitoring.root_path }}/prometheus/data"
+    state: directory
+    owner: "65534"
+    group: "65534"
+    mode: "0755"
+  tags: monitoring
+
+- name: Create Alertmanager config directory (container-owned, group-writable by potterman)
+  become: true
+  ansible.builtin.file:
+    path: "{{ app_services.monitoring.root_path }}/alertmanager"
+    state: directory
+    owner: "nobody"
+    group: "potterman"
+    mode: "0775"
+  tags: monitoring
+
+- name: Create Grafana data directory with correct ownership
+  become: true
+  ansible.builtin.file:
+    path: "{{ app_services.monitoring.root_path }}/grafana/data"
+    state: directory
+    owner: "472"
+    group: "472"
+    mode: "0755"
+  tags: monitoring
+
+# Config
+# No `become` needed below — potterman writes via group membership on the
+# directories above, not via privilege escalation.
+
+- name: Deploy prometheus.yml
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ app_services.monitoring.root_path }}/prometheus/prometheus.yml"
+    mode: "0664"
+  notify: Restart Prometheus
+  tags: monitoring
+
+- name: Deploy alertmanager.yml
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: "{{ app_services.monitoring.root_path }}/alertmanager/alertmanager.yml"
+    mode: "0664"
+  notify: Restart Alertmanager
+  tags: monitoring
+
+- name: Deploy alert rules
+  ansible.builtin.template:
+    src: alert_rules.yml.j2
+    dest: "{{ app_services.monitoring.root_path }}/prometheus/alert_rules.yml"
+    mode: "0664"
+  notify: Restart Prometheus
+  tags: monitoring
+
+- name: Deploy Docker Compose
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ app_services.monitoring.root_path }}/docker-compose.yml"
+    mode: "0644"
+  notify: Restart monitoring stack
+  tags: monitoring
+
+# Stack Start
+
+- name: Start monitoring stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_services.monitoring.root_path }}"
+    state: present
+    pull: missing
+  tags: monitoring
+
+# Health Checks and waiting
+
+- name: Wait for Prometheus
+  ansible.builtin.uri:
+    url: "http://localhost:{{ monitoring_prometheus_port }}/-/healthy"
+    status_code: 200
+  register: monitoring_prometheus_health
+  retries: 10
+  delay: 5
+  until: monitoring_prometheus_health.status == 200
+  tags: monitoring
+
+- name: Wait for Grafana
+  ansible.builtin.uri:
+    url: "http://localhost:{{ monitoring_grafana_port }}/api/health"
+    status_code: 200
+  register: monitoring_grafana_health
+  retries: 10
+  delay: 5
+  until: monitoring_grafana_health.status == 200
+  tags: monitoring
+
+- name: Assert Prometheus is healthy
+  ansible.builtin.assert:
+    that:
+      - monitoring_prometheus_health.status == 200
+    fail_msg: "Prometheus health check failed"
+    success_msg: "Prometheus is healthy"
+  tags: monitoring
+
+- name: Assert Grafana is healthy
+  ansible.builtin.assert:
+    that:
+      - monitoring_grafana_health.status == 200
+    fail_msg: "Grafana health check failed"
+    success_msg: "Grafana is healthy"
+  tags: monitoring

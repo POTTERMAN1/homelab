@@ -33,13 +33,49 @@
   register: foundryvtt_compose
   tags: foundryvtt
 
+- name: Get running FoundryVTT container info
+  community.docker.docker_container_info:
+    name: foundryvtt
+  register: foundryvtt_container
+  failed_when: false
+  ignore_errors: true
+  tags: foundryvtt
+
+- name: Default running version if container info unavailable
+  ansible.builtin.set_fact:
+    foundryvtt_running_version: "none"
+  when: foundryvtt_container is not defined or foundryvtt_container.container is none
+  tags: foundryvtt
+
+- name: Set running version fact
+  ansible.builtin.set_fact:
+    foundryvtt_running_version: >-
+      {{ foundryvtt_container.container.Config.Labels['version']
+         | default('none') }}
+  when:
+    - foundryvtt_container is defined
+    - foundryvtt_container.container is not none
+  tags: foundryvtt
+
+- name: Default running version if container absent
+  ansible.builtin.set_fact:
+    foundryvtt_running_version: "none"
+  when: foundryvtt_container.container is none
+  tags: foundryvtt
+
+- name: Remove old image if version changed
+  community.docker.docker_image:
+    name: foundryvtt-foundryvtt
+    state: absent
+    force_absent: true
+  when: foundryvtt_running_version != app_services.foundryvtt.foundry_version | string
+  tags: foundryvtt
+
 - name: Spin up FoundryVTT
   community.docker.docker_compose_v2:
     project_src: "{{ app_services.foundryvtt.root_path }}"
     state: present
-    build: "{{ foundryvtt_build_policy }}"
+    build: always
+    recreate: "{{ 'always' if foundryvtt_running_version != app_services.foundryvtt.foundry_version | string else 'never' }}"
     wait: true
-  vars:
-    foundryvtt_build_policy: >-
-      {{ 'always' if (foundryvtt_dockerfile is changed or foundryvtt_compose is changed) else 'never' }}
   tags: foundryvtt

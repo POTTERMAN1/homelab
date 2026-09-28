@@ -10,6 +10,13 @@
 #     here if other roles consume its data (e.g. teamspeak DNS, port config).
 #   - Unmanaged infrastructure endpoints (PVE, PBS, OMV) live in infrastructure.yml.
 #   - All image versions must be pinned — no 'latest' tags.
+#
+# Renovate coverage:
+#   - Paired *_image/*_version entries are extracted automatically — no comment needed.
+#   - Version-only entries (no matching *_image sibling) need an explicit
+#     '# renovate: datasource=... depName=...' comment, or Renovate can't see them.
+#   - Per-package versioning overrides (semver/loose/regex) live in renovate.json5's
+#     packageRules, not as comment params here.
 
 global_docker_base_path: "/opt"
 global_nas_mount_path: "/mnt/NAS_ZFS"
@@ -26,15 +33,10 @@ app_services:
     internal_port: 9000
     root_path: "{{ global_docker_base_path }}/authentik"
     image: "ghcr.io/goauthentik/server"
-    # renovate: datasource=docker depName=ghcr.io/goauthentik/server versioning=loose
     version: "2026.5.2"
     # Sidecar versions pinned here for Renovate compatibility.
-    postgresql_image: "docker.io/library/postgres"
-    # renovate: datasource=docker depName=docker.io/library/postgres versioning=semver
-    postgresql_version: "16-alpine"
-    redis_image: "docker.io/library/redis"
-    # renovate: datasource=docker depName=docker.io/library/redis
-    redis_version: "8-alpine"
+    ak_postgresql_image: "docker.io/library/postgres"
+    ak_postgresql_version: "16-alpine"
 
     # Core Infrastructure Services
 
@@ -44,13 +46,11 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "codeberg.org/forgejo/forgejo"
-    # renovate: datasource=docker depName=codeberg.org/forgejo/forgejo
     version: "15"
     internal_port: 3000
     ssh_port: 2222
     root_path: "{{ global_docker_base_path }}/forgejo"
     runner_image: "code.forgejo.org/forgejo/runner"
-    # renovate: datasource=docker depName=code.forgejo.org/forgejo/runner
     runner_version: "12.10.2"
 
   pihole:
@@ -59,7 +59,6 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "pihole/pihole"
-    # renovate: datasource=docker depName=pihole/pihole versioning=loose
     version: "2026.05.0"
     internal_port: 800
     root_path: "{{ global_docker_base_path }}/pihole"
@@ -72,20 +71,9 @@ app_services:
     internal_port: 3005
     root_path: "{{ global_docker_base_path }}/homepage"
     image: "ghcr.io/gethomepage/homepage"
-    # renovate: datasource=docker depName=ghcr.io/gethomepage/homepage versioning=semver
     version: "v1.13.1"
 
   # Storage & Documents
-
-  hoodik:
-    host: "ionos_vps"
-    subdomain: "hoodik"
-    domain: "potterman.party"
-    proxy_type: "standard"
-    internal_port: 8060
-    root_path: "{{ global_docker_base_path }}/hoodik"
-    # renovate: datasource=docker depName=hudik/hoodik
-    version: "v1.15.4"
 
   paperless:
     host: "debian-docker"
@@ -93,23 +81,18 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "ghcr.io/paperless-ngx/paperless-ngx"
-    # renovate: datasource=docker depName=ghcr.io/paperless-ngx/paperless-ngx
     version: "2.20.15"
     internal_port: 8000
     root_path: "{{ global_docker_base_path }}/paperless"
     consume_path: "{{ global_nas_mount_path }}/paperless/consume"
     backup_path: "{{ global_nas_mount_path }}/paperless/backup"
-    redis_image: "redis"
-    # renovate: datasource=docker depName=redis
-    redis_version: "7-alpine"
-    postgresql_image: "postgres"
-    # renovate: datasource=docker depName=postgres
-    postgresql_version: "18-alpine"
+    pl_redis_image: "redis"
+    pl_redis_version: "7-alpine"
+    pl_postgresql_image: "postgres"
+    pl_postgresql_version: "16-alpine"
     gotenberg_image: "gotenberg/gotenberg"
-    # renovate: datasource=docker depName=gotenberg/gotenberg
     gotenberg_version: "8"
     tika_image: "apache/tika"
-    # renovate: datasource=docker depName=apache/tika
     tika_version: "3.3.1.0"
 
   garage:
@@ -120,25 +103,6 @@ app_services:
     internal_port: 30900
     # NodePort service on K3s — no root_path, not Docker-managed.
 
-    # Finances
-
-  firefly:
-    host: "debian-docker"
-    subdomain: "firefly"
-    domain: "potterman.party"
-    proxy_type: "forward_auth"
-    internal_port: 8090
-    root_path: "{{ global_docker_base_path }}/firefly"
-    image: "fireflyiii/core"
-    # renovate: datasource=docker depName=fireflyiii/core versioning=regex:^version-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
-    version: "version-6.6.3"
-    mariadb_image: "mariadb"
-    # renovate: datasource=docker depName=mariadb
-    mariadb_version: "12.3"
-    cron_image: "alpine"
-    # renovate: datasource=docker depName=alpine
-    cron_version: "3.23.4"
-
   # Media
 
   jellyfin:
@@ -147,7 +111,6 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "jellyfin/jellyfin"
-    # renovate: datasource=docker depName=jellyfin/jellyfin versioning=semver
     version: "10.11.10"
     internal_port: 8096
     root_path: "{{ global_docker_base_path }}/jellyfin"
@@ -158,7 +121,6 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "fallenbagel/jellyseerr"
-    # renovate: datasource=docker depName=fallenbagel/jellyseerr versioning=semver
     version: "2.7.3"
     internal_port: 5055
     root_path: "{{ global_docker_base_path }}/jellyseer"
@@ -169,7 +131,6 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "linuxserver/sonarr"
-    # renovate: datasource=docker depName=linuxserver/sonarr versioning=semver
     version: "4.0.17"
     internal_port: 8989
     root_path: "{{ global_docker_base_path }}/sonarr"
@@ -180,7 +141,6 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "linuxserver/radarr"
-    # renovate: datasource=docker depName=linuxserver/radarr versioning=semver
     version: "6.1.1"
     internal_port: 7878
     root_path: "{{ global_docker_base_path }}/radarr"
@@ -191,7 +151,6 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "linuxserver/prowlarr"
-    # renovate: datasource=docker depName=linuxserver/prowlarr versioning=semver
     version: "2.3.5"
     internal_port: 9696
     root_path: "{{ global_docker_base_path }}/prowlarr"
@@ -202,7 +161,6 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "linuxserver/sabnzbd"
-    # renovate: datasource=docker depName=linuxserver/sabnzbd versioning=semver
     version: "5.0.3"
     internal_port: 8585
     container_port: 8080
@@ -214,12 +172,18 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "cy01/blackhole"
-    # renovate: datasource=docker depName=cy01/blackhole
     version: "v1.1.6"
     internal_port: 8282
     root_path: "{{ global_docker_base_path }}/decypharr"
 
   # Gaming
+
+  discord_bot:
+    root_path: "{{ global_docker_base_path }}/discord-bot"
+    python_version: "3.14-slim"
+    pycord_version: "2.8.0"        # Renovate-trackable
+    aiosqlite_version: "0.22.1"
+    aiohttp_version: "3.13.2"
 
   foundryvtt:
     host: "debian-docker"
@@ -227,33 +191,45 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     # renovate: datasource=github-releases depName=foundryvtt/foundryvtt-docker
-    foundry_version: "13.351"
+    foundry_version: "14.364"
     internal_port: 30000
     root_path: "{{ global_docker_base_path }}/foundryvtt"
     foundry_user_data_path: "{{ global_nas_mount_path }}/foundryvtt/foundry_user_data"
 
   pelican:
-    image: "ghcr.io/pelican-dev/panel"
-    # renovate: datasource=docker depName=ghcr.io/pelican-dev/panel
+    image: "ghcr.io/pelican/panel"
     version: "v1.0.0-beta33"
     subdomain: "pelican"
     domain: "potterman.party"
     internal_port: 80
     root_path: "{{ global_docker_base_path }}/pelican"
 
-  # CI Toolchain — not a service, version pins for potter-ci-lint image builds
+  # WIP fluxer implementation
+  fluxer:
+    image_tag: "v1"  # TODO debt: upstream has no pinned release yet, :v1 floats. Track here for Renovate once a real tag exists.
+    subdomain: "chat"
+    domain: "potterman.party"
+    internal_port: 8080
+    root_path: "{{ global_docker_base_path }}/fluxer"
 
-  ci_lint:
-    image: "python"
-    # renovate: datasource=docker depName=python
-    version: "3.14-slim"
-    # renovate: datasource=github-releases depName=gitleaks/gitleaks
-    gitleaks_version: "8.30.1"
-    # renovate: datasource=github-releases depName=terraform-linters/tflint
-    tflint_version: "0.63.1"
-    # renovate: datasource=github-releases depName=hadolint/hadolint
-    hadolint_version: "2.14.0"
-    # renovate: datasource=github-releases depName=yannh/kubeconform
-    kubeconform_version: "0.8.0"
-    # renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
-    markdownlint_version: "0.48.0"
+  # Monotiring stack (Docker) # TODO: change to Kubernetes
+
+  monitoring:
+    prometheus_image: "prom/prometheus"
+    prometheus_version: "v3.5.4"
+    grafana_image: "grafana/grafana"
+    grafana_version: "13.0.2"
+    alertmanager_image: prom/alertmanager
+    alertmanager_version: "v0.33.0"
+    node_exporter_image: "prom/node-exporter"
+    node_exporter_version: "v1.11.1"
+    blackbox_image: "prom/blackbox-exporter"
+    blackbox_version: "v0.28.0"
+    root_path: "{{ global_docker_base_path }}/monitoring"
+
+  zsh:
+    # renovate: datasource=github-releases depName=starship/starship
+    starship_version: "1.22.1"
+
+  common:
+    node_exporter_version: "v1.11.1"

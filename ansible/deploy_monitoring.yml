@@ -1,0 +1,5 @@
+- name: Deploy Monitoring Stack
+  hosts: debian-docker
+  become: true
+  roles:
+    - monitoring

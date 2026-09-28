@@ -7,3 +7,6 @@ AUTHENTIK_EMAIL__USERNAME: "{{ vault_authentik_email_username }}"
 AUTHENTIK_EMAIL__PASSWORD: "{{ vault_authentik_email_password }}"
 AUTHENTIK_EMAIL__USE_SSL: "true"
 AUTHENTIK_EMAIL__FROM: "{{ vault_authentik_email_from }}"
+POSTGRES_PASSWORD={{ vault_authentik_pg_password | replace('$', '$$') }}
+AUTHENTIK_POSTGRESQL__PASSWORD={{ vault_authentik_pg_password | replace('$', '$$') }}
+AUTHENTIK_SECRET_KEY={{ vault_authentik_secret_key | replace('$', '$$') }}

@@ -1,0 +1,23 @@
+name: CI / Linting & Security
+
+on:
+  push:
+    branches:
+      - staging
+  pull_request:
+    branches:
+      - staging
+  workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    uses: ./.forgejo/workflows/_ci_lint.yml
+    secrets:
+      ANSIBLE_VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASS }}
+
+  security:
+    uses: ./.forgejo/workflows/_ci_security.yml

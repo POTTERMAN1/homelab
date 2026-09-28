@@ -7,3 +7,8 @@
   ansible.posix.mount:
     path: /mnt/NAS_ZFS
     state: remounted
+
+- name: Restart node_exporter
+  ansible.builtin.systemd:
+    name: node_exporter
+    state: restarted

@@ -1,11 +1,49 @@
 # Changelog - Homelab Project
 
-## [Unreleased]
+<!-- git-cliff:auto:start -->
+<!-- git-cliff:auto:end -->
+## [0.4.0] - 2026-09-28 - CI refactor, Renovate Automation beginnings and general housekeeping
 
-- Moved DNS from `Cloudflare` to `Desec`, to migrate from US-based resources where possible. It's a start of a bigger migration.
-- Deployed `pve-wings-vm-01`, host in which Pelican's Wings will be deployed for game server hosting.
-- Deployed `Pelican` on `debian-docker` for game server management.
-- Ensured that `DNS challenge` is working with `Desec DNS`
+### Bug Fixes
+
+- fix: Decouple Paperless and Authentik postgres (21a704e)
+
+### Dependencies
+
+- Update ci lint tools (60dc84a)
+- Bump ansible to 14.4.0 (9953d0f)
+- Bump pelican from dev to beta (a042db3)
+
+### Features
+
+- feat(monitoring): Add monitoring stack with first few dashboards (35ad154)
+- feat(Renovate): Add renovate labels, os scanning and change config to best practices (c19ee39)
+- feat(Renovate): Implement group stacks and name prefixes for packages (1a80e84)
+- feat(Renovate): Add custom regex managers to renovate (7f785d7)
+- feat(Renovate): Move renovate to staging (fbf09b4)
+- feat(CI Linting / Security): Decouple Linting and security (e4ec30e)
+- feat(CI Linting / Security): trigger for security CI (1f35418)
+- feat(CI): Upgrade the pipeline with daily pushes, notifications and token Minting instead of relying on PAT (c44f057)
+- feat(CI): Weekly PR reminder with automatic changelog generation (3b6a0ea)
+- feat(CI): Automatic building and testing of the CI Lint and security image (b9c7661)
+- feat(terraform): Add device passthrough to ansible-lxc (needed for ZeroTier connectivity) (73a9112)
+- feat(CI): Convert CI lini image to buildkit, improve caching (5bba818)
+- feat(CI): Add buildx for Docker builds (ab4c163)
+- feat(CI): Added git cliff and cliff config for automated changelog generation (b417b83)
+
+### Removed
+
+- removed: Firefly III is now removed, reverted back to YNAB (59dade3)
+
+### Chores
+
+- Merge pull request 'Migrate Renovate config' (#88) from renovate/migrate-config into staging (90e24a9)
+- chore: Migrate from old Ansible syntax (c739a05)
+- Merge pull request 'chore(deps): update ci lint tools' (#116) from renovate/ci-lint-tools into staging (6c60218)
+
+### Refactoring
+
+- refactor: replace CI Lint Ansible template with a dockerfile (aee08ce)
 
 ## [0.3.2] - 2026-03-21 - Terraform Modules, K3s & Kubernetes Object Storage
 

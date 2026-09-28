@@ -1,0 +1,14 @@
+FROM python:{{ app_services.discord_bot.python_version }}
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    py-cord=={{ app_services.discord_bot.pycord_version }} \
+    aiosqlite=={{ app_services.discord_bot.aiosqlite_version }} \
+    aiohttp=={{ app_services.discord_bot.aiohttp_version }}
+
+COPY bot/ .
+
+VOLUME ["/data"]
+
+CMD ["python", "-u", "main.py"]

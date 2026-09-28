@@ -1,0 +1,71 @@
+# syntax=docker/dockerfile:1
+FROM python:3.14-slim
+
+# System dependencies + build tools (single layer - wget/unzip purged same layer to actually shrink image)
+# Cache-mounted: /var/cache/apt and /var/lib/apt/lists persist across builds on the host's
+# BuildKit cache, independent of this layer's own validity — a change to this instruction
+# list still re-executes the layer, but skips the network fetch for anything unchanged.
+# hadolint ignore=DL3008 # Ignored deliberately, these are generally stable packages, no sense of pinning image at this scale
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    apt-get update && apt-get install -y --no-install-recommends \
+    shellcheck \
+    git \
+    nodejs \
+    curl \
+    npm \
+    wget \
+    unzip \
+    jq
+
+# Python linters - pinned explicitly, Renovate-tracked directly on the ARG lines below
+# renovate: datasource=pypi depName=ansible
+ARG ANSIBLE_VERSION=14.4.0
+# renovate: datasource=pypi depName=ansible-lint
+ARG ANSIBLE_LINT_VERSION=26.9.0
+# renovate: datasource=pypi depName=yamllint
+ARG YAMLLINT_VERSION=1.38.0
+
+# --no-cache-dir removed deliberately - it discarded pip's own download cache, which
+# defeats the point of the mount below. The mount now owns that cache instead.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install \
+    ansible==${ANSIBLE_VERSION} \
+    ansible-lint==${ANSIBLE_LINT_VERSION} \
+    yamllint==${YAMLLINT_VERSION}
+
+# Node linters
+# renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
+ARG MARKDOWNLINT_VERSION=0.49.1
+
+RUN --mount=type=cache,target=/root/.npm \
+    npm install -g markdownlint-cli@${MARKDOWNLINT_VERSION}
+
+# Security & IaC tools (single layer)
+# renovate: datasource=github-releases depName=gitleaks/gitleaks
+ARG GITLEAKS_VERSION=8.30.1
+# renovate: datasource=github-releases depName=terraform-linters/tflint
+ARG TFLINT_VERSION=0.64.0
+# renovate: datasource=github-releases depName=hadolint/hadolint
+ARG HADOLINT_VERSION=2.15.1
+# renovate: datasource=github-releases depName=yannh/kubeconform
+ARG KUBECONFORM_VERSION=0.8.0
+# renovate: datasource=github-releases depName=aquasecurity/trivy
+ARG TRIVY_VERSION=0.74.0
+# renovate: datasource=github-releases depName=orhun/git-cliff
+ARG GIT_CLIFF_VERSION=2.14.2
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# No cache mount here - these are one-shot GitHub release tarballs, not a package-manager
+# cache directory, so there's nothing standard to hook into. This layer still benefits from
+# ordinary Docker layer caching as long as the apt layer above it doesn't change.
+RUN wget -qO- "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz -C /usr/local/bin gitleaks && \
+    wget -qO /tmp/tflint.zip "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/tflint_linux_amd64.zip" && \
+    unzip /tmp/tflint.zip -d /usr/local/bin && rm /tmp/tflint.zip && \
+    wget -qO /usr/local/bin/hadolint "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-Linux-x86_64" && \
+    chmod +x /usr/local/bin/hadolint && \
+    wget -qO- "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar xz -C /usr/local/bin kubeconform && \
+    wget -qO- "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" | tar xz -C /usr/local/bin trivy && \
+    wget -qO- "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/git-cliff-${GIT_CLIFF_VERSION}-x86_64-unknown-linux-gnu.tar.gz" | tar xz -C /usr/local/bin --strip-components=1 "git-cliff-${GIT_CLIFF_VERSION}/git-cliff" && \
+    apt-get purge -y wget unzip && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*

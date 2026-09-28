@@ -48,13 +48,6 @@ forgejo.potterman.party {
     reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:3000
 }
 
-# NAS
-nas.potterman.party {
-    import desec_tls
-    # OMV NAS ZT IP
-    reverse_proxy {{ hostvars['omv']['zerotier_ip'] }}:80
-}
-
 # Pihole | DNS Adblock
 pihole.potterman.party {
     import desec_tls
@@ -103,12 +96,6 @@ home.potterman.party {
     reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:3005
 }
 
-# hoodik | VPS
-hoodik.potterman.party {
-    import desec_tls
-    reverse_proxy {{ hostvars['ionos_vps']['zerotier_ip'] }}:8060
-}
-
 foundry.potterman.party {
     import desec_tls
     reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:30000
@@ -125,17 +112,6 @@ auth.potterman.party {
     reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:9000
 }
 
-# Firefly III
-firefly.potterman.party {
-    import desec_tls
-    forward_auth {{ hostvars['debian-docker']['zerotier_ip'] }}:9000 {
-        uri /outpost.goauthentik.io/auth/caddy
-        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Entitlements X-Authentik-Email X-Authentik-Name X-Authentik-Uid
-        trusted_proxies private_ranges
-        }
-    reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:{{ app_services.firefly.internal_port }}
-}
-
 # S3 Object Storage (Garage on K3s)
 s3.potterman.party {
     import desec_tls
@@ -150,4 +126,21 @@ paperless.potterman.party {
 wings.potterman.party {
     import desec_tls
     reverse_proxy {{ hostvars['pve-wings-vm-01']['zerotier_ip'] }}:8080
+}
+
+# Cloudforge Academy
+
+grafana.potterman.party {
+    import desec_tls
+    reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:3001
+}
+
+prometheus.potterman.party {
+    import desec_tls
+    reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:9090
+}
+
+alertmanager.potterman.party {
+    import desec_tls
+    reverse_proxy {{ hostvars['debian-docker']['zerotier_ip'] }}:9093
 }

@@ -1,0 +1,44 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  # Prometheus self-scrape
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
+
+  # ── Node Exporter — internal hosts (LAN) ──────────────────────────────────
+  - job_name: node
+    static_configs:
+      - targets:
+{% for host in groups['internal_network'] %}
+{% if hostvars[host]['ansible_host'] is defined %}
+          - "{{ hostvars[host]['lan_ip'] | default(hostvars[host]['ansible_host']) }}:9100"
+{% endif %}
+{% endfor %}
+        labels:
+          network: internal
+
+  # ── Node Exporter — external VPS (ZeroTier) ───────────────────────────────
+  - job_name: node_vps
+    static_configs:
+      - targets:
+{% for host in groups['external_network'] %}
+{% if hostvars[host]['zerotier_ip'] is defined %}
+          - "{{ hostvars[host]['zerotier_ip'] }}:9100"
+{% endif %}
+{% endfor %}
+        labels:
+          network: external
+

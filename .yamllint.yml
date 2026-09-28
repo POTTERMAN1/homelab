@@ -1,9 +1,9 @@
 extends: default
-
 rules:
   line-length:
     max: 140
-  document-start:
-    present: false
+  comments:
+    min-spaces-from-content: 1
+  document-start: disable
   truthy:
     allowed-values: ["true", "false", "on"]

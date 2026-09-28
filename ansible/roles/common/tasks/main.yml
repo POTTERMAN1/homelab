@@ -2,7 +2,7 @@
   ansible.builtin.user:
     name: potterman
     groups: sudo
-    shell: /usr/bin/fish
+    shell: /usr/bin/zsh
     append: true
   tags: common
 
@@ -39,13 +39,15 @@
 - name: Install baseline utilities
   ansible.builtin.package:
     name:
-      - fish
       - git
       - curl
+      - bat
+      - eza
       - htop
       - ufw
       - neovim
       - nfs-common
+      - ncdu
     state: present
   tags: common
 
@@ -68,23 +70,129 @@
     msg: Approve new device in ZeroTier Network
   tags: common
 
-- name: Wait for NAS to be reachable via ZeroTier
-  ansible.builtin.wait_for:
-    host: "{{ nas_mount_ip }}"
-    port: 2049
-    state: started
-    delay: 5
-    timeout: 300
-  when: common_zt_join is changed or ansible_facts['nodename'] in groups['external_network']
-  tags: common
-
 - name: Ensure NAS is mounted
   ansible.posix.mount:
     path: /mnt/NAS_ZFS
-    src: "{{ nas_mount_ip }}:/NAS_ZFS"
+    src: "{{ nas_mount_ip }}:/mnt/NAS_ZFS/NAS_ZFS"
     fstype: nfs
     opts: "rw,hard,nfsvers=4.2,nconnect=8,rsize=1048576,wsize=1048576,_netdev,nofail"
     state: mounted
-  when: inventory_hostname not in ['omv', 'ionos_vps']
+  when: inventory_hostname not in groups['external_network']
+      and inventory_hostname not in groups['proxmox']
+      and inventory_hostname not in groups['workstations']
+      and inventory_hostname != 'ansible-main'
   tags: common
   notify: Remount NAS
+
+
+# ── node_exporter ─────────────────────────────────────────────────────────────
+
+- name: Create node_exporter system user
+  ansible.builtin.user:
+    name: node_exporter
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+  tags: common
+
+- name: Check if node_exporter is installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/node_exporter
+  register: common_node_exporter_installed
+  tags: common
+
+- name: Download node_exporter binary
+  ansible.builtin.get_url:
+    url: https://github.com/prometheus/node_exporter/releases/download/{{ common_node_exporter_version }}/node_exporter-{{ common_node_exporter_version | replace('v', '') }}.linux-amd64.tar.gz  # yamllint disable-line rule:line-length
+    dest: /tmp/node_exporter.tar.gz
+    mode: "0644"
+  when: not common_node_exporter_installed.stat.exists
+  tags: common
+
+- name: Extract node_exporter binary
+  ansible.builtin.unarchive:
+    src: /tmp/node_exporter.tar.gz
+    dest: /tmp
+    remote_src: true
+  when: not common_node_exporter_installed.stat.exists
+  tags: common
+
+- name: Install node_exporter binary
+  ansible.builtin.copy:
+    src: "/tmp/node_exporter-{{ common_node_exporter_version | replace('v', '') }}.linux-amd64/node_exporter"
+    dest: /usr/local/bin/node_exporter
+    owner: node_exporter
+    group: node_exporter
+    mode: "0755"
+    remote_src: true
+  when: not common_node_exporter_installed.stat.exists
+  tags: common
+
+- name: Clean up node_exporter archive
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /tmp/node_exporter.tar.gz
+    - "/tmp/node_exporter-{{ common_node_exporter_version | replace('v', '') }}.linux-amd64"
+  when: not common_node_exporter_installed.stat.exists
+  tags: common
+
+- name: Deploy node_exporter systemd service
+  ansible.builtin.template:
+    src: node_exporter.service.j2
+    dest: /etc/systemd/system/node_exporter.service
+    mode: "0644"
+  notify: Restart node_exporter
+  tags: common
+
+- name: Enable and start node_exporter
+  ansible.builtin.systemd:
+    name: node_exporter
+    state: started
+    enabled: true
+    daemon_reload: true
+  tags: common
+
+- name: Allow node_exporter port through ufw
+  community.general.ufw:
+    rule: allow
+    port: "9100"
+    proto: tcp
+    src: "{{ item }}"
+    comment: "node_exporter - Prometheus scrape"
+  loop:
+    - "192.168.2.0/24"
+    - "192.168.192.0/24"
+  tags: common
+
+# ── unattended-upgrades ───────────────────────────────────────────────────────
+
+- name: Install unattended-upgrades (Debian only)
+  ansible.builtin.apt:
+    name:
+      - unattended-upgrades
+      - apt-listchanges
+    state: present
+    update_cache: true
+  when: ansible_facts['os_family'] == 'Debian'
+  tags: common
+
+- name: Deploy unattended-upgrades config
+  ansible.builtin.template:
+    src: unattended-upgrades.conf.j2
+    dest: /etc/apt/apt.conf.d/50unattended-upgrades
+    mode: "0644"
+  when: ansible_facts['os_family'] == 'Debian'
+  tags: common
+
+- name: Enable unattended-upgrades
+  ansible.builtin.copy:
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    mode: "0644"
+  when: ansible_facts['os_family'] == 'Debian'
+  tags: common

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../.vscode/schemas/no-schema.json
+
+name: Mirror to GitHub
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  push:
+    branches:
+      - main
+    tags:
+      - "*"
+  workflow_dispatch: {}
+
+jobs:
+  mirror:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Mint GitHub App installation token
+        id: app-token
+        uses: https://github.com/actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: POTTERMAN1
+          repositories: homelab
+          github-api-url: https://api.github.com
+          permission-contents: write
+          permission-statuses: write
+
+      - name: Push to GitHub
+        id: push
+        run: |
+          REMOTE_URL="https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/POTTERMAN1/homelab.git"
+          git remote add github "$REMOTE_URL" 2>/dev/null || \
+            git remote set-url github "$REMOTE_URL"          git push github main
+          git push github --tags
+
+      - name: Post success status
+        if: success()
+        run: |
+          SHA=$(git rev-parse HEAD)
+          curl -s -X POST \
+            -H "Authorization: token ${{ steps.app-token.outputs.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/POTTERMAN1/homelab/statuses/$SHA" \
+            -d '{"state":"success","context":"Forgejo Mirror","description":"Mirror push succeeded"}'
+
+      - name: Post failure status
+        if: failure()
+        run: |
+          SHA=$(git rev-parse HEAD)
+          curl -s -X POST \
+            -H "Authorization: token ${{ steps.app-token.outputs.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/POTTERMAN1/homelab/statuses/$SHA" \
+            -d '{"state":"failure","context":"Forgejo Mirror","description":"Mirror push failed"}'
