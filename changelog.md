@@ -1,12 +1,155 @@
 # Changelog - Homelab Project
 
 <!-- git-cliff:auto:start -->
-## [Unreleased]
+## Changes: staging → main
 
-- Moved DNS from `Cloudflare` to `Desec`, ...
-- Deployed `pve-wings-vm-01`, ...
-- Deployed `Pelican` on `debian-docker` ...
-- Ensured that `DNS challenge` is working ...
+### Bug Fixes
+
+- newline (267a6cf)
+
+- fix: (21a704e)
+
+- Renovate config (4a9e15d)
+
+- linter (9b5d1d4)
+
+- Renovate config changes (65b4127)
+
+- fix: (7096d8f)
+
+- remove unneeded workflow call (89a895d)
+
+- wrong filename (4e49271)
+
+- remove unneeded workflow call (a4ec25c)
+
+- Add docker container with mouted docker socket volume (18d93ca)
+
+- replace the container image with forgejo runner (96a6703)
+
+- add group number to the options to ensure correct permission level (ccc12a4)
+
+- add concurrency rules to stop duplicate jobs firing at the same time (5709280)
+
+- properly add docker repository to apt sources in Ansible (b2a196c)
+
+- Add pipefail (7ef6be0)
+
+- hardlink an action to a GitHub link to mint a token (b945ca6)
+
+- add missing required inputs (8a7a547)
+
+- Pin main in the checkout (961baf3)
+
+- pin container explicitly (fdbc750)
+
+- explicitly pin correct image (0d1c6dc)
+
+
+### Dependencies
+
+- update ci lint tools (60dc84a)
+
+
+### Features
+
+- feat)monitoring): (35ad154)
+
+- add renovate labels, os scanning and change config to best practices (c19ee39)
+
+- feat: (1a80e84)
+
+- feat: Decouple Linting and security (e4ec30e)
+
+- Upgrade the pipeline with daily pushes, notifications and token Minting instead of relying on PAT (c44f057)
+
+- trigger for security CI (1f35418)
+
+- Weekly PR reminder with automatic changelog generation (3b6a0ea)
+
+- feat: Automatic building and testing of the CI Lint and security image (b9c7661)
+
+- add curl to the base runner image (67e1b85)
+
+- feat: Add device passthrough to ansible-lxc (73a9112)
+
+- add jq to the Forgejo runner (f702e1b)
+
+- Add jq and curl to the potter-ci-lint runner (4c43b29)
+
+- Convert CI lini image to buildkit, improve caching (5bba818)
+
+- Add buildx for Docker builds (ab4c163)
+
+- Added git cliff and cliff config for automated changelog generation (b417b83)
+
+- Added cliff markers to changelog file, improved parsing logic (6c2a0d0)
+
+
+### Other
+
+- first implemtation of monitoring stack (2aa1a3b)
+
+- lint (f7b300a)
+
+- add an alert for app being Down for more than 2 minutes (6b43e1e)
+
+- bump ansible to 14.4.0 (9953d0f)
+
+- move renovate to staging (fbf09b4)
+
+- add custom regex managers to renovate (7f785d7)
+
+- bump pelican from dev to beta (a042db3)
+
+- Migrate config renovate.json (bd02dd5)
+
+- Merge pull request 'Migrate Renovate config' (#88) from renovate/migrate-config into staging (90e24a9)
+
+- - Disable continue on error after initial tests (f28b038)
+
+- chore: (c739a05)
+
+- linter (21110b2)
+
+- add Ci Lint grouping back (4e55a5b)
+
+- roadmap update and revert in paperless postgres image (a6ddb97)
+
+- - Firefly III (59dade3)
+
+- add missing CI Lint package names (eae794b)
+
+- rename using new convention (4ee2e74)
+
+- Merge remote-tracking branch 'origin/staging' into staging (9c25227)
+
+- Merge remote-tracking branch 'origin/staging' into renovate/ci-lint-tools (ee96649)
+
+- Merge pull request 'chore(deps): update ci lint tools' (#116) from renovate/ci-lint-tools into staging (6c60218)
+
+- end of file (6766858)
+
+- wrap long lines and fix trailing whitespace for yamllint (19a7e2c)
+
+- markdownlint compliance (395165d)
+
+- markdown compliance (d9910d3)
+
+- Otodom scraper not ready for deployment (eb53110)
+
+- otodom_scraper (5ff7512)
+
+- add missing hashtag (5099571)
+
+- Add git cliff to CI lint image (51f9bf7)
+
+
+### Refactoring
+
+- refactor: replace CI Lint template with a dockerfile (aee08ce)
+
+
 <!-- git-cliff:auto:end -->
 
 ## [0.3.2] - 2026-03-21 - Terraform Modules, K3s & Kubernetes Object Storage
