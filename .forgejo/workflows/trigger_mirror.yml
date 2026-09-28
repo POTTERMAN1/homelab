@@ -1,3 +1,5 @@
+# yaml-language-server: $schema=../../.vscode/schemas/no-schema.json
+
 name: Mirror to GitHub
 
 on:
@@ -21,7 +23,7 @@ jobs:
 
       - name: Mint GitHub App installation token
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: https://github.com/actions/create-github-app-token@v3
         with:
           client-id: ${{ secrets.GH_APP_CLIENT_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
