@@ -8,6 +8,8 @@ on:
 jobs:
   check-and-remind:
     runs-on: self-hosted
+    container:
+      image: forgejo-forgejo-runner:${{ vars.CI_LINT_IMAGE_SHA }}
     steps:
       - name: Checkout with full history
         uses: actions/checkout@v4
