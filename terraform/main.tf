@@ -11,6 +11,12 @@ module "ansible_hub" {
   dedicated    = 4096
   cores        = 2
   tags         = ["ansible", "proxmox", "terraform", "vm"]
+  device_passthrough = [
+    {
+      path = "/dev/net/tun"
+    }
+  ]
+
 }
 module "k3s_node_01" {
   source = "./modules/proxmox-vm"

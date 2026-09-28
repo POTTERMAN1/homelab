@@ -62,6 +62,18 @@ variable "nesting" {
 
 }
 
+variable "device_passthrough" {
+  description = "Host devices to pass through to the container (e.g. /dev/net/tun for ZeroTier)"
+  type = list(object({
+    path       = string
+    mode       = optional(string, "0666")
+    deny_write = optional(bool, false)
+    uid        = optional(number)
+    gid        = optional(number)
+  }))
+  default = []
+}
+
 # CPU CONFIGURATION
 variable "cores" {
   description = "Number of CPU cores to use"
