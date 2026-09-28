@@ -33,6 +33,7 @@ jobs:
           github-api-url: https://api.github.com
           permission-contents: write
           permission-statuses: write
+          permission-workflows: write
 
       - name: Push to GitHub
         id: push
