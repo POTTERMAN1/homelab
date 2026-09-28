@@ -52,6 +52,8 @@ ARG HADOLINT_VERSION=2.15.1
 ARG KUBECONFORM_VERSION=0.8.0
 # renovate: datasource=github-releases depName=aquasecurity/trivy
 ARG TRIVY_VERSION=0.74.0
+# renovate: datasource=github-releases depName=orhun/git-cliff
+ARG GIT_CLIFF_VERSION=2.14.2
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -65,4 +67,5 @@ RUN wget -qO- "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAK
     chmod +x /usr/local/bin/hadolint && \
     wget -qO- "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar xz -C /usr/local/bin kubeconform && \
     wget -qO- "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" | tar xz -C /usr/local/bin trivy && \
+    wget -qO- "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/git-cliff-${GIT_CLIFF_VERSION}-x86_64-unknown-linux-gnu.tar.gz" | tar xz -C /usr/local/bin --strip-components=1 "git-cliff-${GIT_CLIFF_VERSION}/git-cliff" && \
     apt-get purge -y wget unzip && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
