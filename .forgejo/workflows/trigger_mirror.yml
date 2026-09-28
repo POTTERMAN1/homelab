@@ -27,6 +27,9 @@ jobs:
         with:
           client-id: ${{ secrets.GH_APP_CLIENT_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: POTTERMAN1
+          repositories: homelab
+          github-api-url: https://api.github.com
           permission-contents: write
           permission-statuses: write
 
