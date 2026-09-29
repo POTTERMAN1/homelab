@@ -20,3 +20,6 @@ jobs:
 
       - name: Run Trivy (filesystem scan)
         run: trivy fs --severity CRITICAL --exit-code 1 .
+
+      - name: Run Trivy (config/misconfig scan)
+        run: trivy config --severity CRITICAL,HIGH .
