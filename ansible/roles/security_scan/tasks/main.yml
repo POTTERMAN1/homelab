@@ -55,7 +55,6 @@
     owner: root
     group: root
     mode: "0750"
-    
 
 - name: Deploy filesystem scan timer/service
   ansible.builtin.import_tasks: fs_scan.yml
