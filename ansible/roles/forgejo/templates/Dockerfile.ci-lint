@@ -51,7 +51,7 @@ ARG HADOLINT_VERSION=2.15.1
 # renovate: datasource=github-releases depName=yannh/kubeconform
 ARG KUBECONFORM_VERSION=0.8.0
 # renovate: datasource=github-releases depName=aquasecurity/trivy
-ARG TRIVY_VERSION=0.74.0
+ARG TRIVY_VERSION=0.75.0
 # renovate: datasource=github-releases depName=orhun/git-cliff
 ARG GIT_CLIFF_VERSION=2.14.2
 
