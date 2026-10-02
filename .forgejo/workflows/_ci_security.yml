@@ -4,7 +4,7 @@ on:
   workflow_call: {}
 
 jobs:
-  security:
+  run:
     runs-on: docker
     timeout-minutes: 2
     container:

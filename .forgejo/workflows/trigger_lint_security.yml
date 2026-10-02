@@ -10,10 +10,10 @@ on:
   workflow_dispatch: {}
 
 jobs:
-  run-lint:
+  lint:
     uses: ./.forgejo/workflows/_ci_lint.yml
     secrets:
       ANSIBLE_VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASS }}
 
-  run-security:
+  security:
     uses: ./.forgejo/workflows/_ci_security.yml
