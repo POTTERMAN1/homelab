@@ -1,14 +1,30 @@
+- name: Ensure FoundryVTT system group exists
+  ansible.builtin.group:
+    name: foundryvtt
+    gid: 2000
+    system: true
+  become: true
+  tags: foundryvtt
+
 - name: Ensure Local Foundry Directories Exist
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ item.path }}"
     state: directory
-    owner: "1000"
-    group: "1000"
-    mode: '0755'
+    owner: "potterman"
+    group: "foundryvtt"
+    mode: "{{ item.mode }}"
+    recurse: "{{ item.recurse }}"
   loop:
-    - "{{ app_services.foundryvtt.root_path }}/"
-    - "{{ app_services.foundryvtt.root_path }}/foundry_user_data"
+    - path: "{{ app_services.foundryvtt.root_path }}/"
+      mode: '0755'
+      recurse: false
+    - path: "{{ app_services.foundryvtt.root_path }}/foundry_user_data"
+      mode: '2775'
+      recurse: true
+  become: true
   tags: foundryvtt
+  loop_control:
+    label: "{{ item.path }}"
 
 - name: Render Healthcheck
   ansible.builtin.template:
@@ -41,34 +57,12 @@
   ignore_errors: true
   tags: foundryvtt
 
-- name: Default running version if container info unavailable
-  ansible.builtin.set_fact:
-    foundryvtt_running_version: "none"
-  when: foundryvtt_container is not defined or foundryvtt_container.container is none
-  tags: foundryvtt
-
 - name: Set running version fact
   ansible.builtin.set_fact:
     foundryvtt_running_version: >-
-      {{ foundryvtt_container.container.Config.Labels['version']
-         | default('none') }}
-  when:
-    - foundryvtt_container is defined
-    - foundryvtt_container.container is not none
-  tags: foundryvtt
-
-- name: Default running version if container absent
-  ansible.builtin.set_fact:
-    foundryvtt_running_version: "none"
-  when: foundryvtt_container.container is none
-  tags: foundryvtt
-
-- name: Remove old image if version changed
-  community.docker.docker_image:
-    name: foundryvtt-foundryvtt
-    state: absent
-    force_absent: true
-  when: foundryvtt_running_version != app_services.foundryvtt.foundry_version | string
+      {{ (foundryvtt_container.container.Config.Labels['version'] | default('none'))
+         if (foundryvtt_container.container is defined and foundryvtt_container.container is not none)
+         else 'none' }}
   tags: foundryvtt
 
 - name: Spin up FoundryVTT
@@ -76,6 +70,13 @@
     project_src: "{{ app_services.foundryvtt.root_path }}"
     state: present
     build: always
-    recreate: "{{ 'always' if foundryvtt_running_version != app_services.foundryvtt.foundry_version | string else 'never' }}"
+    recreate: always
     wait: true
+  tags: foundryvtt
+
+- name: Prune dangling images left by rebuilds
+  community.docker.docker_prune:
+    images: true
+    images_filters:
+      dangling: true
   tags: foundryvtt

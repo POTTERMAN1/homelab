@@ -41,5 +41,13 @@
 
 - name: Kubernetes
   hosts: k3s
+
+- name: Deploy security scanning
+  hosts:
+    - debian-docker
+    - netcup-vps
+  roles:
+    - security_scan
+  tags: security_scan
 #  roles:
 #    - kubernetes
