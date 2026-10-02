@@ -1,0 +1,11 @@
+[Unit]
+Description=Trivy filesystem vulnerability scan
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/trivy fs --severity {{ security_scan_severity }} --format json --output {{ security_scan_output_dir }}/fs-scan-latest.json /
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -uo pipefail   # no -e: one bad image must not abort the whole run
+
+OUTPUT_DIR="{{ security_scan_output_dir }}/images"
+SEVERITY="{{ security_scan_severity }}"
+mkdir -p "$OUTPUT_DIR"
+
+images="$(docker ps --format '{% raw %}{{.Image}}{% endraw %}' | sort -u)"
+failures=0
+total=0
+
+# shellcheck disable=SC2086
+# Intentional word-splitting: image refs never contain whitespace, and this
+# avoids depending on `mapfile` (bash 4+ builtin, not guaranteed present here).
+for image in $images; do
+  total=$((total + 1))
+  digest="$(docker inspect --format='{% raw %}{{index .RepoDigests 0}}{% endraw %}' "$image" 2>/dev/null)"
+  target="${digest:-$image}"
+  safe_name="$(echo "$image" | tr '/:' '__')"
+
+  echo "Scanning ${target}..."
+  if ! trivy image --severity "$SEVERITY" --format json \
+        --output "${OUTPUT_DIR}/${safe_name}.json" "$target"; then
+    echo "WARNING: scan failed for ${target}" >&2
+    failures=$((failures + 1))
+  fi
+done
+
+{
+  echo "$(date -Iseconds) scan run complete: $((total - failures))/${total} images scanned successfully"
+} | tee "${OUTPUT_DIR}/summary.log"
+
+exit 0   # advisory only until ntfy/Alertmanager consume this — do not fail the timer yet

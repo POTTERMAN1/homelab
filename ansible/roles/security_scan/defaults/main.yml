@@ -1,0 +1,8 @@
+---
+# renovate: datasource=github-releases depName=aquasecurity/trivy
+trivy_version: "0.74.0"
+
+security_scan_severity: "CRITICAL,HIGH"
+security_scan_output_dir: "/var/log/trivy-scan"
+# Both timers fire at this same time — confirmed fine to run together.
+security_scan_schedule: "*-*-* 02:00:00"
