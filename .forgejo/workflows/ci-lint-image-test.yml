@@ -1,6 +1,11 @@
 name: CI Lint Image / Build & Test
 
 on:
+  push:
+    branches-ignore:
+      - staging
+      - main
+    paths: ["ansible/roles/forgejo/templates/Dockerfile.ci-lint"]
   pull_request:
     branches: [staging]
     paths: ["ansible/roles/forgejo/templates/Dockerfile.ci-lint"]

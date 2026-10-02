@@ -2,7 +2,7 @@ name: CI / Linting & Security
 
 on:
   push:
-    branches:
+    branches-ignore:
       - staging
   pull_request:
     branches:
