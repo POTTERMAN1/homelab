@@ -7,8 +7,10 @@
     name: caddy
     state: restarted
     enabled: true
+  become: true
 
 - name: Reload Caddy
   ansible.builtin.systemd:
     name: caddy
     state: reloaded
+  become: true

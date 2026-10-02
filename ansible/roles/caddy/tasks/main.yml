@@ -3,6 +3,7 @@
     url: "https://caddyserver.com/api/download?os=linux&arch=amd64&p=github.com%2Fcaddy-dns%2Fdesec"
     dest: /usr/bin/caddy
     mode: "0755"   # Owner can execute
+  become: true
   notify:
     - Restart Caddy
   tags: caddy
@@ -18,8 +19,7 @@
     src: templates/Caddyfile.j2
     dest: /etc/caddy/Caddyfile
     mode: "0644"   # Owner can read/write but not execute
-  environment:
-    DESEC_API_TOKEN: "{{ vault_desec_api_token }}"
+  become: true
   notify:
     - Reload Caddy
   tags: caddy
@@ -31,32 +31,24 @@
     mode: "0600"
   notify:
     - Restart Caddy
+  become: true
   tags: caddy
 
-- name: Create Systemd override directory for Caddy
-  ansible.builtin.file:
-    path: /etc/systemd/system/caddy.service.d/
-    state: directory
-    mode: "0755"
-  tags: caddy
-
-- name: Inject EnvironmentFile directive into Caddy Systemd
-  ansible.builtin.copy:
-    content: |
-      [Service]
-      ExecStart=
-      ExecStart=/usr/bin/caddy run --config /etc/caddy/Caddyfile
-      EnvironmentFile=/etc/caddy/.desec.env
-    dest: /etc/systemd/system/caddy.service.d/override.conf
+- name: Deploy standalone Caddy systemd unit (no longer depends on Debian's package)
+  ansible.builtin.template:
+    src: templates/caddy.service.j2
+    dest: /etc/systemd/system/caddy.service
     mode: "0644"
   notify:
     - Reload Systemd
     - Restart Caddy
+  become: true
   tags: caddy
 
 - name: Ensure Caddy is started and enabled
   ansible.builtin.systemd:
     name: caddy
-    state: started
+    state: restarted
     enabled: true
+  become: true
   tags: caddy
