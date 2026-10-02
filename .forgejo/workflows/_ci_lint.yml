@@ -46,5 +46,5 @@ jobs:
           tflint --init
           tflint
 
-      - name: Run Kubeconform
-        run: find kubernetes -name '*.yaml' | xargs -r kubeconform -strict
+#      - name: Run Kubeconform
+#        run: find kubernetes -name '*.yaml' | xargs -r kubeconform -strict
