@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-push:
-    uses: ./.forgejo/workflows/_ci_image_push.yml
+    uses: ./.forgejo/workflows/_ci-image-push.yml
     with:
       dockerfile_path: ansible/roles/forgejo/files/images/Dockerfile.ci-infra
       context_path: ansible/roles/forgejo/files/images
