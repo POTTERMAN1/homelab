@@ -72,3 +72,23 @@ RUN wget -qO- "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAK
     wget -qO- "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" | tar xz -C /usr/local/bin trivy && \
     wget -qO- "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/git-cliff-${GIT_CLIFF_VERSION}-x86_64-unknown-linux-gnu.tar.gz" | tar xz -C /usr/local/bin --strip-components=1 "git-cliff-${GIT_CLIFF_VERSION}/git-cliff" && \
     apt-get purge -y wget unzip && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+
+# Tests during build, if this fails, pipefail fails the whole boild
+RUN shellcheck --version && \
+    git --version && \
+    node --version && \
+    npm --version && \
+    ansible --version && \
+    ansible-lint --version && \
+    yamllint --version && \
+    markdownlint --version && \
+    gitleaks version && \
+    tflint --version && \
+    hadolint --version && \
+    kubeconform -v && \
+    trivy --version
+
+# non-root 
+RUN groupadd -g 3001 ci-lint && \
+    useradd -u 3001 -g ci-lint -m ci-lint
+USER ci-lint
