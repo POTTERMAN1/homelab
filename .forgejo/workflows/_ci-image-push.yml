@@ -19,9 +19,6 @@ on:
         description: "Forgejo Actions variable to update with the new SHA, e.g. CI_LINT_IMAGE_SHA"
         type: string
         required: true
-    secrets:
-      FG_API_TOKEN:
-        required: true
 
 jobs:
   build-push:
