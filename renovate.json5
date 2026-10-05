@@ -152,6 +152,13 @@
             groupName: 'CI Lint Tools',
             recreateWhen: 'always',
         },
+        {
+            groupName: "Terraform Providers",
+            matchFileNames: [
+                "terraform/provider.tf",
+                "terraform/modules/*/providers.tf",
+            ],
+        },
     ],
     customManagers: [
         {
@@ -191,7 +198,8 @@
         {
             customType: 'regex',
             managerFilePatterns: [
-                'ansible/roles/forgejo/templates/Dockerfile\\.ci-lint',
+                'ansible/roles/forgejo/files/images/Dockerfile\\.ci-lint',
+                'ansible/roles/forgejo/files/images/Dockerfile\\.ci-infra',
             ],
             matchStrings: [
                 '# renovate: datasource=(?<datasource>[a-zA-Z-]+) depName=(?<depName>[^\\s]+?)( versioning=(?<versioning>[^\\s]+))?\\nARG \\w+=(?<currentValue>[^\\n]+)',

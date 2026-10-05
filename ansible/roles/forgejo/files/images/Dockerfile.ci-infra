@@ -1,0 +1,28 @@
+FROM debian:trixie-slim
+
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    ca-certificates \
+    git \
+    wget \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+# renovate: datasource=github-releases depName=hashicorp/terraform
+ARG TERRAFORM_VERSION=1.16.5
+RUN wget -qO /tmp/terraform.zip "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip" && \
+    unzip /tmp/terraform.zip -d /usr/local/bin && \
+    rm /tmp/terraform.zip
+
+# Build-time verification
+RUN git --version && terraform version
+
+# non-root 
+RUN groupadd -g 3000 ci-infra && \
+    useradd -u 3000 -g ci-infra -m ci-infra
+USER ci-infra
+
+WORKDIR /workspace

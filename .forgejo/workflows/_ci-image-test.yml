@@ -1,0 +1,42 @@
+name: Reusable / Image Build & Test
+
+on:
+  workflow_call:
+    inputs:
+      dockerfile_path:
+        description: "Path to the Dockerfile, e.g. ansible/roles/forgejo/files/images/Dockerfile.ci-lint"
+        type: string
+        required: true
+      context_path:
+        description: "Build context directory, e.g. ansible/roles/forgejo/files/images"
+        type: string
+        required: true
+      image_name:
+        description: "Local throwaway tag for the test build, e.g. potter-ci-lint:pr-test"
+        type: string
+        required: true
+
+jobs:
+  build-test:
+    runs-on: docker
+    container:
+      image: forgejo-forgejo-runner:latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Build-only, no push, no registry credentials needed. Tool
+      # verification lives inside each Dockerfile's own RUN steps.
+      # Build failure here already proves every tool works.
+      - name: Build image with rootless BuildKit (no push)
+        uses: docker://moby/buildkit:rootless
+        env:
+          BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+        with:
+          args: >-
+            build
+            --frontend dockerfile.v0
+            --local context=${{ inputs.context_path }}
+            --local dockerfile=${{ inputs.context_path }}
+            --opt filename=${{ inputs.dockerfile_path }}
+            --output type=image,name=${{ inputs.image_name }},push=false
