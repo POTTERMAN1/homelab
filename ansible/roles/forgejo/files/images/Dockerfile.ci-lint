@@ -91,4 +91,4 @@ RUN shellcheck --version && \
 # non-root 
 RUN groupadd -g 3001 ci-lint && \
     useradd -u 3001 -g ci-lint -m ci-lint
-USER ci-lint
+USER 3001

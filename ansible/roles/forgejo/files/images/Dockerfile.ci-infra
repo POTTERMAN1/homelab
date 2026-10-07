@@ -24,6 +24,6 @@ RUN git --version && terraform version
 # non-root 
 RUN groupadd -g 3000 ci-infra && \
     useradd -u 3000 -g ci-infra -m ci-infra
-USER ci-infra
+USER 3000
 
 WORKDIR /workspace
