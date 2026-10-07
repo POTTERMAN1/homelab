@@ -1,4 +1,4 @@
-FROM debian:trixie-slim
+FROM node:24.21.0-trixie-slim
 
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
