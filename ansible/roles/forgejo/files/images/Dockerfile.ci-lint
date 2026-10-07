@@ -18,7 +18,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 
 # Python linters - pinned explicitly, Renovate-tracked directly on the ARG lines below
 # renovate: datasource=pypi depName=ansible
-ARG ANSIBLE_VERSION=14.4.0
+ARG ANSIBLE_VERSION=14.5.0
 # renovate: datasource=pypi depName=ansible-lint
 ARG ANSIBLE_LINT_VERSION=26.9.0
 # renovate: datasource=pypi depName=yamllint
