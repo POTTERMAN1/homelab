@@ -3,6 +3,7 @@ FROM debian:trixie-slim
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
+# hadolint ignore=DL3008 # Ignored deliberately, these are generally stable packages, no sense of pinning image at this scale
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     ca-certificates \
