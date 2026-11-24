@@ -31,3 +31,23 @@ When the mirror reaches GitHub, a final GitHub Action triggers the build and dep
 ```yaml
 --8<-- ".github/workflows/deploy_docs.yml"
 ```
+
+## Promotion & Release Changelog
+
+Two git-cliff configs, two artifacts:
+
+| | Promotion review | Release changelog |
+| --- | --- | --- |
+| Workflow | `trigger_pr_reminder.yaml` (weekly + manual) | `trigger_release_pr.yaml` (manual, per milestone) |
+| Config | `cliff.toml` - keeps merges and an `Other` catch-all | `cliff-release.toml` - skips merges and release commits |
+| Output | Description of the `staging → main` PR, rewritten on every run | New section in `changelog.md` below the `git-cliff:release-insert` marker |
+| Commits | None - never pushes | One `chore(release)` commit on `release/<version>`, PR into `staging` |
+
+**Release steps:**
+
+1. Run **Release PR (changelog)** with `version` (e.g. `v0.5.0`) and an optional `title`.
+2. Review and edit `changelog.md` on `release/<version>`, then merge into `staging`.
+3. Merge the next promotion PR into `main`.
+4. Tag the main commit by hand: `git tag -a v0.5.0 -m "<title>"`, then `git push origin v0.5.0`. The mirror pushes tags to GitHub.
+
+Both workflows run `markdownlint` on the generated output before using it, so a broken template fails the bot job and never reaches `staging`.
