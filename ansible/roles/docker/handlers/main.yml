@@ -1,0 +1,12 @@
+---
+- name: Reload Docker
+  ansible.builtin.systemd:
+    name: docker
+    state: reloaded
+  become: true # handlers don't inherit task-level become
+
+- name: Restart Docker
+  ansible.builtin.systemd:
+    name: docker
+    state: restarted
+  become: true

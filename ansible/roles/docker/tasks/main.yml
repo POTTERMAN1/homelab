@@ -5,6 +5,7 @@
       - curl
       - gnupg
       - lsb-release
+      - python3-debian
     state: present
     update_cache: true
   tags: docker
@@ -19,23 +20,25 @@
 - name: Download Docker's official GPG key
   ansible.builtin.get_url:
     # Dynamically injects 'ubuntu' or 'debian' based on the actual OS
-    url: "https://download.docker.com/linux/{{ ansible_distribution | lower }}/gpg"
+    url: "https://download.docker.com/linux/{{ ansible_facts['distribution'] | lower }}/gpg"
     dest: /etc/apt/keyrings/docker.asc
     mode: "0644"
     force: false
   tags: docker
 
 - name: Add Docker repository to Apt sources
+  vars:
+    docker_kernel_arch: "{{ ansible_facts['architecture'] }}"
   ansible.builtin.deb822_repository:
     name: docker
     types: [deb]
     uris:
-      - "https://download.docker.com/linux/{{ ansible_distribution | lower }}"
+      - "https://download.docker.com/linux/{{ ansible_facts['distribution'] | lower }}"
     suites:
-      - "{{ ansible_distribution_release }}"
+      - "{{ ansible_facts['distribution_release'] }}"
     components: [stable]
     architectures:
-      - "{{ 'amd64' if ansible_architecture == 'x86_64' else 'arm64' if ansible_architecture == 'aarch64' else ansible_architecture }}"
+      - "{{ docker_apt_arch_map.get(docker_kernel_arch, docker_kernel_arch) }}"
     signed_by: /etc/apt/keyrings/docker.asc
     state: present
   tags: docker
@@ -60,9 +63,18 @@
     append: true
   register: docker_user_group_check
   tags: docker
+
 - name: Ensure Docker service is running
   ansible.builtin.systemd:
     name: docker
     state: started
     enabled: true
+  tags: docker
+
+- name: Configure Docker daemon
+  ansible.builtin.import_tasks: daemon.yml
+  tags: docker
+
+- name: Configure scheduled Docker cleanup
+  ansible.builtin.import_tasks: prune.yml
   tags: docker

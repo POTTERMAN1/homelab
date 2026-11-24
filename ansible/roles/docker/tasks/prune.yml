@@ -1,0 +1,27 @@
+---
+- name: Deploy docker-prune service unit
+  ansible.builtin.template:
+    src: docker-prune.service.j2
+    dest: /etc/systemd/system/docker-prune.service
+    owner: root
+    group: root
+    mode: "0644"
+  register: docker_prune_service
+
+- name: Deploy docker-prune timer unit
+  ansible.builtin.template:
+    src: docker-prune.timer.j2
+    dest: /etc/systemd/system/docker-prune.timer
+    owner: root
+    group: root
+    mode: "0644"
+  register: docker_prune_timer
+
+- name: Enable and start docker-prune timer
+  ansible.builtin.systemd:
+    name: docker-prune.timer
+    enabled: true
+    # Restart only when a unit changed, so a new schedule takes effect;
+    # otherwise just make sure it's running (idempotent).
+    state: "{{ 'restarted' if (docker_prune_service.changed or docker_prune_timer.changed) else 'started' }}"
+    daemon_reload: "{{ docker_prune_service.changed or docker_prune_timer.changed }}"
