@@ -70,3 +70,6 @@ jobs:
             echo "Unexpected status $STATUS creating variable" >&2
             exit 1
           fi
+      - name: Remove local image
+        if: always()
+        run: docker rmi "${{ inputs.registry_image }}:${{ steps.sha.outputs.short }}" || true

@@ -37,3 +37,7 @@ jobs:
             -t "${{ inputs.image_name }}" \
             -f "${{ inputs.dockerfile_path }}" \
             "${{ inputs.context_path }}"
+
+      - name: Remove local image
+        if: always()
+        run: docker rmi "${{ inputs.image_name }}" || true
