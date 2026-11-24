@@ -111,7 +111,7 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "jellyfin/jellyfin"
-    version: "10.11.10"
+    version: "12.3"
     internal_port: 8096
     root_path: "{{ global_docker_base_path }}/jellyfin"
 
@@ -120,8 +120,8 @@ app_services:
     subdomain: "jellyseer"
     domain: "potterman.party"
     proxy_type: "standard"
-    image: "fallenbagel/jellyseerr"
-    version: "2.7.3"
+    image: "seerr/seerr"
+    version: "v3.5.1"
     internal_port: 5055
     root_path: "{{ global_docker_base_path }}/jellyseer"
 
@@ -131,7 +131,7 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "linuxserver/sonarr"
-    version: "4.0.17"
+    version: "4.0.20"
     internal_port: 8989
     root_path: "{{ global_docker_base_path }}/sonarr"
 
@@ -141,7 +141,7 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "linuxserver/radarr"
-    version: "6.1.1"
+    version: "6.4.4"
     internal_port: 7878
     root_path: "{{ global_docker_base_path }}/radarr"
 
@@ -151,7 +151,7 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "linuxserver/prowlarr"
-    version: "2.3.5"
+    version: "2.6.5"
     internal_port: 9696
     root_path: "{{ global_docker_base_path }}/prowlarr"
 
@@ -161,7 +161,7 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "linuxserver/sabnzbd"
-    version: "5.0.3"
+    version: "5.1.3"
     internal_port: 8585
     container_port: 8080
     root_path: "{{ global_docker_base_path }}/sabnzbd"
@@ -172,7 +172,7 @@ app_services:
     domain: "potterman.party"
     proxy_type: "standard"
     image: "cy01/blackhole"
-    version: "v1.1.6"
+    version: "v2.7.1"
     internal_port: 8282
     root_path: "{{ global_docker_base_path }}/decypharr"
 
