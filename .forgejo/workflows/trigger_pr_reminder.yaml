@@ -17,6 +17,9 @@ jobs:
     runs-on: self-hosted
     container:
       image: forgejo.potterman.party/potterman/homelab/potter-ci-lint:${{ vars.CI_LINT_IMAGE_SHA }}
+      credentials:
+        username: ${{ vars.REGISTRY_USER }}
+        password: ${{ secrets.REGISTRY_READ_TOKEN }}
     steps:
       - name: Checkout with full history
         uses: actions/checkout@v4

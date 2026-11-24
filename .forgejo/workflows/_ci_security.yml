@@ -9,6 +9,9 @@ jobs:
     timeout-minutes: 2
     container:
       image: forgejo.potterman.party/potterman/homelab/potter-ci-lint:${{ vars.CI_LINT_IMAGE_SHA }}
+      credentials:
+        username: ${{ vars.REGISTRY_USER }}
+        password: ${{ secrets.REGISTRY_READ_TOKEN }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
