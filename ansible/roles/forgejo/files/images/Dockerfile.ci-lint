@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.15-slim@sha256:ea4f1f290e071bf7d28199cfb3e09f5dbad31b50e9c32fd58f2f2d7be915f3ae
+FROM python:3.15-slim@sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5
 
 # System dependencies + build tools (single layer - wget/unzip purged same layer to actually shrink image)
 # Cache-mounted: /var/cache/apt and /var/lib/apt/lists persist across builds on the host's
