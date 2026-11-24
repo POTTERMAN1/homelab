@@ -17,7 +17,7 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
@@ -41,14 +41,13 @@ jobs:
           REMOTE_URL="https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/POTTERMAN1/homelab.git"
           git remote add github "$REMOTE_URL" 2>/dev/null || \
             git remote set-url github "$REMOTE_URL"
-          git push github HEAD:main
+          git push github main
           git push github --tags
-          echo "sha=$(git ls-remote github refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Post success status
         if: success()
         run: |
-          SHA="${{ steps.push.outputs.sha }}"
+          SHA=$(git rev-parse HEAD)
           curl -s -X POST \
             -H "Authorization: token ${{ steps.app-token.outputs.token }}" \
             -H "Accept: application/vnd.github+json" \
@@ -58,7 +57,7 @@ jobs:
       - name: Post failure status
         if: failure()
         run: |
-          SHA="${{ steps.push.outputs.sha }}"
+          SHA=$(git rev-parse HEAD)
           curl -s -X POST \
             -H "Authorization: token ${{ steps.app-token.outputs.token }}" \
             -H "Accept: application/vnd.github+json" \
