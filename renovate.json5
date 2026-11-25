@@ -55,7 +55,7 @@
         {
             matchPackageNames: [
                 'jellyfin/jellyfin',
-                'fallenbagel/jellyseerr',
+                'seerr/seerr',
                 'linuxserver/sonarr',
                 'linuxserver/radarr',
                 'linuxserver/prowlarr',
@@ -65,11 +65,11 @@
             versioning: 'semver',
         },
         {
+            // Plain YYYY.M.P only — excludes -rcN, -distroless and other variants
             matchPackageNames: [
-                'pihole/pihole',
-                'ghcr.io/goauthentik/server',
+                'ghcr.io/goauthentik/server'
             ],
-            versioning: 'loose',
+            versioning: 'regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$',
         },
         {
             matchPackageNames: [
@@ -83,6 +83,12 @@
                 'ansible-galaxy',
             ],
             groupName: 'Ansible Collections',
+        },
+        {
+            matchManagers: [
+                'github-actions'
+            ],
+            groupName: 'CI Actions',
         },
         {
             matchPackageNames: [
@@ -121,7 +127,7 @@
                 'linuxserver/radarr',
                 'linuxserver/prowlarr',
                 'linuxserver/sabnzbd',
-                'fallenbagel/jellyseerr',
+                'seerr/seerr',
             ],
             groupName: 'Media Stack',
             recreateWhen: 'always',
@@ -138,19 +144,17 @@
             recreateWhen: 'always',
         },
         {
-            matchPackageNames: [
-                'hadolint/hadolint',
-                'terraform-linters/tflint',
-                'igorshubovych/markdownlint-cli',
-                'gitleaks/gitleaks',
-                'yannh/kubeconform',
-                'aquasecurity/trivy',
-                'ansible',
-                'ansible-lint',
-                'yamllint',
+            // Everything that ends up in one CI image = one PR (majors still separate)
+            matchFileNames: [
+                'ansible/roles/forgejo/files/images/Dockerfile.ci-lint'
             ],
-            groupName: 'CI Lint Tools',
-            recreateWhen: 'always',
+            groupName: 'CI Lint Image',
+        },
+        {
+            matchFileNames: [
+                'ansible/roles/forgejo/files/images/Dockerfile.ci-infra'
+            ],
+            groupName: 'CI Infra Image',
         },
         {
             groupName: "Terraform Providers",
@@ -210,4 +214,5 @@
     prHourlyLimit: 0,
     prConcurrentLimit: 0,
     branchConcurrentLimit: 50,
+    rebaseWhen: 'conflicted'
 }
