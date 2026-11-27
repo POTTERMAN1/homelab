@@ -38,7 +38,7 @@ jobs:
       RELEASE_TITLE: ${{ inputs.title }}
     steps:
       - name: Checkout staging with full history and tags
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: staging
           fetch-depth: 0
@@ -70,9 +70,10 @@ jobs:
       - name: Render and insert release section
         env:
           PREV: ${{ steps.prev.outputs.tag }}
+          CLIFF_MODE: release
         run: |
           # --tag labels the untagged range as $VERSION; RELEASE_TITLE is read via get_env() in the template.
-          git-cliff --config cliff-release.toml --tag "$VERSION" "${PREV}..origin/staging" \
+          git-cliff --config cliff.toml --tag "$VERSION" "${PREV}..origin/staging" \
             > /tmp/release-section.md
 
           if ! grep -q '^- ' /tmp/release-section.md; then
@@ -97,7 +98,7 @@ jobs:
       - name: Lint changelog
         run: |
           markdownlint changelog.md \
-            || { echo "::error::changelog.md fails markdownlint - check the body template in cliff-release.toml"; exit 1; }
+            || { echo "::error::changelog.md fails markdownlint - check the body template in cliff.toml"; exit 1; }
 
       - name: Push release branch
         run: |
