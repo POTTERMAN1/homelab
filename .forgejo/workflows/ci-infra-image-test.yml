@@ -1,0 +1,15 @@
+name: CI Infra Image / Build & Test
+
+on:
+  pull_request:
+    branches: [staging]
+    paths: ["ansible/roles/forgejo/files/images/Dockerfile.ci-infra"]
+  workflow_dispatch: {}
+
+jobs:
+  build-test:
+    uses: ./.forgejo/workflows/_ci-image-test.yml
+    with:
+      dockerfile_path: ansible/roles/forgejo/files/images/Dockerfile.ci-infra
+      context_path: ansible/roles/forgejo/files/images
+      image_name: potter-ci-infra:pr-test

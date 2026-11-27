@@ -40,7 +40,8 @@ jobs:
         run: |
           REMOTE_URL="https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/POTTERMAN1/homelab.git"
           git remote add github "$REMOTE_URL" 2>/dev/null || \
-            git remote set-url github "$REMOTE_URL"          git push github main
+            git remote set-url github "$REMOTE_URL"
+          git push github main
           git push github --tags
 
       - name: Post success status

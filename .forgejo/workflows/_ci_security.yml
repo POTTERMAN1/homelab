@@ -9,9 +9,12 @@ jobs:
     timeout-minutes: 2
     container:
       image: forgejo.potterman.party/potterman/homelab/potter-ci-lint:${{ vars.CI_LINT_IMAGE_SHA }}
+      credentials:
+        username: ${{ vars.REGISTRY_USER }}
+        password: ${{ secrets.REGISTRY_READ_TOKEN }}
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # Full history required — gitleaks scans commits, not just the working tree
 
@@ -20,3 +23,6 @@ jobs:
 
       - name: Run Trivy (filesystem scan)
         run: trivy fs --severity CRITICAL --exit-code 1 .
+
+      - name: Run Trivy (config/misconfig scan)
+        run: trivy config --severity CRITICAL,HIGH .

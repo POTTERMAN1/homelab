@@ -1,0 +1,2 @@
+{# JSON has no comments, so no ansible_managed header. Source: roles/docker/defaults/main.yml #}
+{{ docker_daemon_config | combine(docker_daemon_config_extra, recursive=True) | to_nice_json(indent=2) }}

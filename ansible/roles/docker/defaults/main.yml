@@ -1,0 +1,25 @@
+---
+# Docker daemon configuration (/etc/docker/daemon.json).
+# Rendered as JSON from this dict, so the file is always valid JSON.
+# Add host-specific keys via docker_daemon_config_extra (deep-merged).
+docker_daemon_config:
+  # Containers keep running while dockerd restarts (config changes, upgrades).
+  live-restore: true
+  log-driver: json-file
+  log-opts:
+    # Applies only to containers created after the change; existing ones keep
+    # their old log settings until recreated (next compose redeploy).
+    max-size: "10m"
+    max-file: "3" # must be a string in daemon.json
+  builder:
+    gc:
+      enabled: true
+      # Build cache size limit (default `docker` driver key, per Docker docs).
+      defaultKeepStorage: "10GB"
+
+docker_daemon_config_extra: {}
+
+# Weekly cleanup of unused images and build cache. Never touches volumes.
+docker_prune_until: "72h"
+docker_prune_on_calendar: "*-*-* 03:30:00"
+docker_prune_randomized_delay: "30m"

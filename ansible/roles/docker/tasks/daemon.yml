@@ -1,0 +1,22 @@
+---
+- name: Ensure /etc/docker exists
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy Docker daemon.json
+  ansible.builtin.template:
+    src: daemon.json.j2
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+    # Checked by dockerd itself before the real file is replaced -
+    # a bad key can't take the daemon down on restart.
+    validate: /usr/bin/dockerd --validate --config-file %s
+  notify:
+    - Reload Docker
+    - Restart Docker

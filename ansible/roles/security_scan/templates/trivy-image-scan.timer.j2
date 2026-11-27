@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Trivy image scan on a schedule
+
+[Timer]
+OnCalendar={{ security_scan_schedule }}
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

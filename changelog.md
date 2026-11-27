@@ -1,7 +1,6 @@
 # Changelog - Homelab Project
 
-<!-- git-cliff:auto:start -->
-<!-- git-cliff:auto:end -->
+<!-- git-cliff:release-insert - new release sections are inserted below this line by trigger_pr_release.yaml -->
 ## [0.4.0] - 2026-09-28 - CI refactor, Renovate Automation beginnings and general housekeeping
 
 ### Bug Fixes

@@ -1,0 +1,9 @@
+---
+# Merged into roles/docker defaults (docker_daemon_config) -> /etc/docker/daemon.json
+docker_daemon_config_extra:
+  # Deliberate: containers use public resolvers, not the Pi-hole on this same host,
+  # so container DNS survives Docker/Pi-hole restarts. Carried over from the
+  # hand-written daemon.json (2025-12-09).
+  dns:
+    - "1.1.1.1"
+    - "8.8.8.8"

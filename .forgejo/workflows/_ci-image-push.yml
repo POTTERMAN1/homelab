@@ -1,0 +1,75 @@
+name: Reusable / Image Build & Push
+
+on:
+  workflow_call:
+    inputs:
+      dockerfile_path:
+        description: "Path to the Dockerfile, e.g. ansible/roles/forgejo/files/images/Dockerfile.ci-lint"
+        type: string
+        required: true
+      context_path:
+        description: "Build context directory, e.g. ansible/roles/forgejo/files/images"
+        type: string
+        required: true
+      registry_image:
+        description: "Full registry path with no tag, e.g. forgejo.potterman.party/potterman/homelab/potter-ci-lint"
+        type: string
+        required: true
+      variable_name:
+        description: "Forgejo Actions variable to update with the new SHA, e.g. CI_LINT_IMAGE_SHA"
+        type: string
+        required: true
+
+jobs:
+  build-push:
+    runs-on: docker
+    container:
+      image: forgejo-forgejo-runner:latest
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
+      options: "--group-add=989"
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Compute short SHA
+        id: sha
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to Forgejo registry
+        env:
+          FG_API_TOKEN: ${{ secrets.FG_API_TOKEN }}
+        run: printf '%s' "$FG_API_TOKEN" | docker login forgejo.potterman.party -u potterman --password-stdin
+
+      - name: Build image
+        run: |
+          DOCKER_BUILDKIT=1 docker build \
+            -t "${{ inputs.registry_image }}:${{ steps.sha.outputs.short }}" \
+            -f "${{ inputs.dockerfile_path }}" \
+            "${{ inputs.context_path }}"
+
+      - name: Push image
+        run: docker push "${{ inputs.registry_image }}:${{ steps.sha.outputs.short }}"
+
+      - name: Set ${{ inputs.variable_name }} variable
+        env:
+          FG_API_TOKEN: ${{ secrets.FG_API_TOKEN }}
+          VAR_NAME: ${{ inputs.variable_name }}
+          SHA: ${{ steps.sha.outputs.short }}
+        run: |
+          set -euo pipefail
+          URL="https://forgejo.potterman.party/api/v1/repos/potterman/homelab/actions/variables/${VAR_NAME}"
+          AUTH="Authorization: token ${FG_API_TOKEN}"
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' \
+            -X POST -H "$AUTH" -H "Content-Type: application/json" \
+            -d "{\"value\":\"${SHA}\"}" "$URL")
+          if [ "$STATUS" = "409" ]; then
+            curl -sf -X PUT -H "$AUTH" -H "Content-Type: application/json" \
+              -d "{\"value\":\"${SHA}\"}" "$URL"
+          elif [ "$STATUS" -ge 300 ]; then
+            echo "Unexpected status $STATUS creating variable" >&2
+            exit 1
+          fi
+      - name: Remove local image
+        if: always()
+        run: docker rmi "${{ inputs.registry_image }}:${{ steps.sha.outputs.short }}" || true

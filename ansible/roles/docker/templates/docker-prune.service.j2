@@ -1,0 +1,17 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Prune unused Docker images and build cache
+Documentation=https://docs.docker.com/reference/cli/docker/image/prune/
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+# Low priority: never compete with running services for CPU or disk I/O.
+Nice=19
+IOSchedulingClass=idle
+# Images not used by any container (running or stopped), older than the cutoff.
+ExecStart=/usr/bin/docker image prune --all --force --filter until={{ docker_prune_until }}
+# Build cache entries older than the cutoff.
+ExecStart=/usr/bin/docker builder prune --all --force --filter until={{ docker_prune_until }}
+# Volumes are deliberately NOT pruned - they hold service data.

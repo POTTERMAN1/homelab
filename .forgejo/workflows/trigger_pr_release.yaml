@@ -1,0 +1,134 @@
+name: Release PR (changelog)
+
+# Manually triggered at a milestone. Renders commits since the last vX.Y.Z tag on main
+# into a new changelog.md section and opens release/<version> -> staging as a PR.
+# Never pushes to a protected branch. After the PR merges and is promoted to main,
+# tag the main commit by hand: git tag -a <version> -m "<title>" && git push origin <version>
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. v0.5.0"
+        required: true
+        type: string
+      title:
+        description: "Optional release title (appended to the changelog heading)"
+        required: false
+        type: string
+        default: ""
+
+env:
+  API: https://forgejo.potterman.party/api/v1/repos/potterman/homelab
+
+jobs:
+  release-pr:
+    runs-on: self-hosted
+    container:
+      image: forgejo.potterman.party/potterman/homelab/potter-ci-lint:${{ vars.CI_LINT_IMAGE_SHA }}
+      credentials:
+        username: ${{ vars.REGISTRY_USER }}
+        password: ${{ secrets.REGISTRY_READ_TOKEN }}
+    # Inputs reach the shell through env only - never ${{ inputs.* }} inside run: (script injection).
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+      RELEASE_TITLE: ${{ inputs.title }}
+    steps:
+      - name: Checkout staging with full history and tags
+        uses: actions/checkout@v7
+        with:
+          ref: staging
+          fetch-depth: 0
+
+      - name: Validate version
+        id: prev
+        run: |
+          # Strict format also keeps the value safe to use in a branch name.
+          if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must look like v1.2.3, got '$VERSION'"; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+            echo "::error::tag $VERSION already exists"; exit 1
+          fi
+          if grep -qF "## [${VERSION#v}]" changelog.md; then
+            echo "::error::changelog.md already has a ${VERSION#v} section"; exit 1
+          fi
+          # Exit code 2 = branch not found on the remote; 0 = it exists.
+          if git ls-remote --exit-code --heads origin "release/$VERSION" > /dev/null; then
+            echo "::error::release/$VERSION already exists - merge/close its PR or delete the branch first"; exit 1
+          fi
+
+          # Tags sit on main (promotion merge commits), which staging may not contain,
+          # so resolve the previous release from main and use an explicit range.
+          PREV=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' origin/main)
+          echo "tag=$PREV" >> "$GITHUB_OUTPUT"
+          echo "Previous release: $PREV"
+
+      - name: Render and insert release section
+        env:
+          PREV: ${{ steps.prev.outputs.tag }}
+          CLIFF_MODE: release
+        run: |
+          # --tag labels the untagged range as $VERSION; RELEASE_TITLE is read via get_env() in the template.
+          git-cliff --config cliff.toml --tag "$VERSION" "${PREV}..origin/staging" \
+            > /tmp/release-section.md
+
+          if ! grep -q '^- ' /tmp/release-section.md; then
+            echo "::error::no releasable commits in ${PREV}..staging"; exit 1
+          fi
+
+          # Insert the new section directly below the marker; everything else is left untouched.
+          awk -v section=/tmp/release-section.md '
+            { print }
+            /<!-- git-cliff:release-insert/ {
+              print ""
+              while ((getline line < section) > 0) print line
+              close(section)
+            }
+          ' changelog.md > /tmp/changelog-new.md
+
+          if cmp -s changelog.md /tmp/changelog-new.md; then
+            echo "::error::release-insert marker not found in changelog.md"; exit 1
+          fi
+          mv /tmp/changelog-new.md changelog.md
+
+      - name: Lint changelog
+        run: |
+          markdownlint changelog.md \
+            || { echo "::error::changelog.md fails markdownlint - check the body template in cliff.toml"; exit 1; }
+
+      - name: Push release branch
+        run: |
+          git config user.name "homelab-ci[bot]"
+          git config user.email "ci@potterman.party"
+          git switch -c "release/$VERSION"
+          git add changelog.md
+          git commit -m "chore(release): $VERSION"
+          # Plain push to a new, unprotected branch - existence was checked above, no --force.
+          git push origin "release/$VERSION"
+
+      - name: Open release PR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREV: ${{ steps.prev.outputs.tag }}
+        run: |
+          {
+            echo "Release section for \`$VERSION\` generated from \`${PREV}..staging\`."
+            echo
+            echo "Edit \`changelog.md\` on this branch before merging (titles, the \`Other\` group)."
+            echo "After promotion to main, tag the main commit: \`git tag -a $VERSION\` and push the tag."
+          } > /tmp/release-body.md
+
+          jq -n \
+            --arg head "release/$VERSION" \
+            --arg title "chore(release): $VERSION" \
+            --rawfile body /tmp/release-body.md \
+            '{head: $head, base: "staging", title: $title, body: $body}' \
+          | curl -sf -X POST \
+              -H "Authorization: token $TOKEN" \
+              -H "Content-Type: application/json" \
+              --data @- "$API/pulls" > /dev/null
+          echo "Opened release/$VERSION -> staging"

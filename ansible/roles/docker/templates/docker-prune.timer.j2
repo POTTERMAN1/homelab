@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Weekly Docker image and build cache cleanup
+
+[Timer]
+OnCalendar={{ docker_prune_on_calendar }}
+RandomizedDelaySec={{ docker_prune_randomized_delay }}
+# Run at next boot if the VM was off at the scheduled time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

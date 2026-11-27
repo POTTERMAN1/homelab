@@ -1,0 +1,63 @@
+---
+- name: Check for existing trivy installation
+  ansible.builtin.command: trivy --version
+  register: trivy_current
+  changed_when: false
+  failed_when: false
+
+- name: Install or update trivy
+  when: trivy_current.rc != 0 or trivy_version not in trivy_current.stdout
+  block:
+    - name: Download trivy release checksums
+      ansible.builtin.get_url:
+        url: "https://github.com/aquasecurity/trivy/releases/download/v{{ trivy_version }}/trivy_{{ trivy_version }}_checksums.txt"
+        dest: "/tmp/trivy_{{ trivy_version }}_checksums.txt"
+        mode: "0644"
+
+    - name: Download trivy release tarball
+      ansible.builtin.get_url:
+        url: "https://github.com/aquasecurity/trivy/releases/download/v{{ trivy_version }}/trivy_{{ trivy_version }}_Linux-64bit.tar.gz"
+        dest: "/tmp/trivy_{{ trivy_version }}_Linux-64bit.tar.gz"
+        mode: "0644"
+
+    - name: Verify tarball checksum against published checksums file
+      ansible.builtin.shell: |
+        set -euo pipefail
+        cd /tmp
+        grep 'trivy_{{ trivy_version }}_Linux-64bit.tar.gz' 'trivy_{{ trivy_version }}_checksums.txt' | sha256sum -c -
+      args:
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Extract trivy binary to /usr/local/bin
+      become: true
+      ansible.builtin.unarchive:
+        src: "/tmp/trivy_{{ trivy_version }}_Linux-64bit.tar.gz"
+        dest: /usr/local/bin
+        remote_src: true
+        include:
+          - trivy
+        mode: "0755"
+
+    - name: Clean up downloaded archive and checksums file
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "/tmp/trivy_{{ trivy_version }}_checksums.txt"
+        - "/tmp/trivy_{{ trivy_version }}_Linux-64bit.tar.gz"
+
+- name: Create output directory for scan results
+  become: true
+  ansible.builtin.file:
+    path: "{{ security_scan_output_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Deploy filesystem scan timer/service
+  ansible.builtin.import_tasks: fs_scan.yml
+
+- name: Deploy image scan timer/service
+  ansible.builtin.import_tasks: image_scan.yml

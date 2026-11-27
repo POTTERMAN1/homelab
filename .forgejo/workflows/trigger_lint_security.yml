@@ -4,20 +4,21 @@ on:
   push:
     branches:
       - staging
+      - main
   pull_request:
     branches:
       - staging
+      - main
   workflow_dispatch: {}
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  lint:
+  run-lint:
     uses: ./.forgejo/workflows/_ci_lint.yml
     secrets:
       ANSIBLE_VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASS }}
+      REGISTRY_READ_TOKEN: ${{ secrets.REGISTRY_READ_TOKEN }}
 
-  security:
+  run-security:
     uses: ./.forgejo/workflows/_ci_security.yml
+    secrets:
+      REGISTRY_READ_TOKEN: ${{ secrets.REGISTRY_READ_TOKEN }}

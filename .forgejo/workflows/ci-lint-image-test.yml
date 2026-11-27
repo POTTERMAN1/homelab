@@ -3,43 +3,13 @@ name: CI Lint Image / Build & Test
 on:
   pull_request:
     branches: [staging]
-    paths: ["ansible/roles/forgejo/templates/Dockerfile.ci-lint"]
+    paths: ["ansible/roles/forgejo/files/images/Dockerfile.ci-lint"]
   workflow_dispatch: {}
 
 jobs:
   build-test:
-    runs-on: docker
-    container:
-      image: forgejo-forgejo-runner:latest
-      volumes:
-        - /var/run/docker.sock:/var/run/docker.sock
-      options: "--group-add=989"
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Build image (no push)
-        run: |
-          DOCKER_BUILDKIT=1 docker build \
-            -t potter-ci-lint:pr-test \
-            -f ansible/roles/forgejo/templates/Dockerfile.ci-lint \
-            ansible/roles/forgejo/templates
-
-      - name: Verify every tool in the image
-        run: |
-          docker run --rm potter-ci-lint:pr-test bash -c '
-            set -euo pipefail
-            shellcheck --version
-            git --version
-            node --version
-            npm --version
-            ansible --version
-            ansible-lint --version
-            yamllint --version
-            markdownlint --version
-            gitleaks version
-            tflint --version
-            hadolint --version
-            kubeconform -v
-            trivy --version
-          '
+    uses: ./.forgejo/workflows/_ci-image-test.yml
+    with:
+      dockerfile_path: ansible/roles/forgejo/files/images/Dockerfile.ci-lint
+      context_path: ansible/roles/forgejo/files/images
+      image_name: potter-ci-lint:pr-test

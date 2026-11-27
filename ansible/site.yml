@@ -17,6 +17,7 @@
 
 - name: Docker Containers
   hosts: docker_nodes
+  become: true
   roles:
     - docker
 

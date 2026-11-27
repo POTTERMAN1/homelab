@@ -1,0 +1,17 @@
+[Unit]
+Description=Caddy web server (Ansible-managed, custom build with desec DNS plugin)
+Documentation=https://caddyserver.com/docs/
+After=network.target
+
+[Service]
+Type=simple
+# Without set Environment Caddy wont start
+Environment=HOME=/root
+ExecStart=/usr/bin/caddy run --config /etc/caddy/Caddyfile
+ExecReload=/usr/bin/caddy reload --config /etc/caddy/Caddyfile --force
+EnvironmentFile=/etc/caddy/.desec.env
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
