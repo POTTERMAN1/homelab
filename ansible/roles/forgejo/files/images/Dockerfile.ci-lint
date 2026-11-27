@@ -14,13 +14,14 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     curl \
     wget \
     unzip \
-    jq
+    jq \
+    libatomic1
 
 # Python linters - pinned explicitly, Renovate-tracked directly on the ARG lines below
 # renovate: datasource=pypi depName=ansible
 ARG ANSIBLE_VERSION=15.0.0
 # renovate: datasource=pypi depName=ansible-lint
-ARG ANSIBLE_LINT_VERSION=26.11.1
+ARG ANSIBLE_LINT_VERSION=26.11.0
 # renovate: datasource=pypi depName=yamllint
 ARG YAMLLINT_VERSION=1.38.0
 
@@ -34,10 +35,11 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 
 # Node linters
 # renovate: datasource=node-version depName=node
-ARG NODE_VERSION=24.22.3
+ARG NODE_VERSION=24.22.0
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN wget -qO- "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.gz" \
-    | tar xz -C /usr/local --strip-components=1
+    | tar xz -C /usr/local --strip-components=1 && \
+    node --version && npm --version
 # renovate: datasource=github-releases depName=igorshubovych/markdownlint-cli
 ARG MARKDOWNLINT_VERSION=0.50.1
 
@@ -58,8 +60,6 @@ ARG TRIVY_VERSION=0.76.2
 # renovate: datasource=github-releases depName=orhun/git-cliff
 ARG GIT_CLIFF_VERSION=2.14.2
 
-SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-
 # No cache mount here - these are one-shot GitHub release tarballs, not a package-manager
 # cache directory, so there's nothing standard to hook into. This layer still benefits from
 # ordinary Docker layer caching as long as the apt layer above it doesn't change.
@@ -73,7 +73,7 @@ RUN wget -qO- "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAK
     wget -qO- "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/git-cliff-${GIT_CLIFF_VERSION}-x86_64-unknown-linux-gnu.tar.gz" | tar xz -C /usr/local/bin --strip-components=1 "git-cliff-${GIT_CLIFF_VERSION}/git-cliff" && \
     apt-get purge -y wget unzip && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
 
-# Tests during build, if this fails, pipefail fails the whole boild
+# Tests during build, if this fails, pipefail fails the whole build
 RUN shellcheck --version && \
     git --version && \
     node --version && \
@@ -86,7 +86,8 @@ RUN shellcheck --version && \
     tflint --version && \
     hadolint --version && \
     kubeconform -v && \
-    trivy --version
+    trivy --version && \
+    git-cliff --version
 
 # non-root 
 RUN groupadd -g 3001 ci-lint && \
